@@ -4,9 +4,11 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.kaua.jogodamemoria.MemoryGameApplication
 import com.kaua.jogodamemoria.core.navigation.AppRoute
 import com.kaua.jogodamemoria.data.local.preferences.SharedPreferencesTimerSnapshotStore
 import com.kaua.jogodamemoria.data.repository.DeckRepository
+import com.kaua.jogodamemoria.data.repository.GameRepository
 import com.kaua.jogodamemoria.data.repository.LocalDeckRepository
 import com.kaua.jogodamemoria.domain.game.AndroidTimeProvider
 import com.kaua.jogodamemoria.domain.game.FlipOutcome
@@ -15,6 +17,7 @@ import com.kaua.jogodamemoria.domain.game.GameEngine
 import com.kaua.jogodamemoria.domain.game.GameTimer
 import com.kaua.jogodamemoria.domain.model.CardDeck
 import com.kaua.jogodamemoria.domain.model.GameDifficulty
+import com.kaua.jogodamemoria.domain.model.GameResult
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,7 +41,9 @@ class GameViewModel(
     savedStateHandle: SavedStateHandle
 ) : AndroidViewModel(application) {
 
-    private val deckRepository: DeckRepository = LocalDeckRepository()
+    private val appContainer = (application as? MemoryGameApplication)?.appContainer
+    private val deckRepository: DeckRepository = appContainer?.deckRepository ?: LocalDeckRepository()
+    private val gameRepository: GameRepository? = appContainer?.gameRepository
     private val gameEngine = GameEngine()
     private val gameTimer = GameTimer(
         timeProvider = AndroidTimeProvider(application),
@@ -56,6 +61,7 @@ class GameViewModel(
     private var mismatchResetJob: Job? = null
     private var tickerJob: Job? = null
     private var isInForeground: Boolean = true
+    private var hasSavedResult: Boolean = false
 
     private val _uiState = MutableStateFlow(
         GameUiState(
@@ -110,6 +116,7 @@ class GameViewModel(
                             elapsedSeconds = finalSeconds
                         )
                     }
+                    persistCompletedGame(outcome.state, finalSeconds)
                 } else {
                     _uiState.update { it.copy(board = outcome.state) }
                 }
@@ -159,6 +166,7 @@ class GameViewModel(
 
     fun confirmRestart() {
         mismatchResetJob?.cancel()
+        hasSavedResult = false
         currentSessionId = UUID.randomUUID().toString()
         val freshBoard = gameEngine.createNewGame(deck = deck, difficulty = difficulty)
         gameTimer.start(currentSessionId)
@@ -193,6 +201,26 @@ class GameViewModel(
         super.onCleared()
         tickerJob?.cancel()
         mismatchResetJob?.cancel()
+    }
+
+    private fun persistCompletedGame(board: GameBoardState, elapsedSeconds: Long) {
+        if (hasSavedResult) return
+        val repository = gameRepository ?: return
+        hasSavedResult = true
+        val result = GameResult(
+            difficulty = board.difficulty,
+            deckId = board.deckId,
+            deckName = board.deckName,
+            moves = board.moves,
+            elapsedTimeSeconds = elapsedSeconds,
+            totalPairs = board.totalPairs,
+            matchedPairs = board.matchedPairs,
+            accuracy = board.accuracy,
+            completedAt = System.currentTimeMillis()
+        )
+        viewModelScope.launch {
+            repository.saveResult(result)
+        }
     }
 
     private fun startTicker() {

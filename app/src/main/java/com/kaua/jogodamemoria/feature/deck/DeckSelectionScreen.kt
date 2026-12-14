@@ -29,20 +29,26 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.kaua.jogodamemoria.MemoryGameApplication
 import com.kaua.jogodamemoria.core.theme.JogoDaMemoriaTheme
 import com.kaua.jogodamemoria.data.repository.LocalDeckRepository
 import com.kaua.jogodamemoria.domain.model.CardDeck
 import com.kaua.jogodamemoria.domain.model.GameDifficulty
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -52,10 +58,24 @@ fun DeckSelectionScreen(
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val appContainer = (context.applicationContext as? MemoryGameApplication)?.appContainer
     val difficulty = remember(difficultyId) { GameDifficulty.fromId(difficultyId) }
-    val decks = remember { LocalDeckRepository().getAllDecks() }
+    val decks = remember(appContainer) {
+        appContainer?.deckRepository?.getAllDecks() ?: LocalDeckRepository().getAllDecks()
+    }
     var selectedDeck by remember(decks) {
         mutableStateOf(decks.firstOrNull { it.isDefault } ?: decks.first())
+    }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(appContainer, decks) {
+        val lastDeckId = appContainer?.settingsRepository?.userPreferences?.first()?.lastSelectedDeckId
+        if (!lastDeckId.isNullOrBlank()) {
+            decks.firstOrNull { it.id == lastDeckId && it.supports(difficulty) }?.let {
+                selectedDeck = it
+            }
+        }
     }
 
     Scaffold(
@@ -116,7 +136,12 @@ fun DeckSelectionScreen(
             }
 
             Button(
-                onClick = { onSelectDeck(selectedDeck.id) },
+                onClick = {
+                    scope.launch {
+                        appContainer?.settingsRepository?.setLastSelectedDeckId(selectedDeck.id)
+                    }
+                    onSelectDeck(selectedDeck.id)
+                },
                 enabled = selectedDeck.supports(difficulty),
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier
