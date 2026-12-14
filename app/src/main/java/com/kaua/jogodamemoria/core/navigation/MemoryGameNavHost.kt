@@ -81,8 +81,6 @@ fun MemoryGameNavHost(
                 .orEmpty()
 
             GameScreen(
-                difficultyId = difficultyId,
-                deckId = deckId,
                 onGameFinished = { moves, elapsedSeconds, totalPairs, accuracyPercent ->
                     navController.navigate(
                         AppRoute.Result.createRoute(
@@ -132,6 +130,11 @@ fun MemoryGameNavHost(
                 onPlayAgain = {
                     navController.navigate(AppRoute.Game.createRoute(difficultyId, deckId)) {
                         popUpTo(AppRoute.Result.route) { inclusive = true }
+                    }
+                },
+                onChangeThemeOrDifficulty = {
+                    navController.navigate(AppRoute.Difficulty.route) {
+                        popUpTo(AppRoute.Home.route) { inclusive = false }
                     }
                 },
                 onBackToHome = {

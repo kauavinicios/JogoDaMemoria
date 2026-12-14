@@ -2,23 +2,36 @@ package com.kaua.jogodamemoria.feature.result
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.kaua.jogodamemoria.core.theme.JogoDaMemoriaTheme
+import com.kaua.jogodamemoria.core.util.TimeFormatter
+import com.kaua.jogodamemoria.data.repository.LocalDeckRepository
+import com.kaua.jogodamemoria.domain.model.GameDifficulty
 
 @Composable
 fun ResultScreen(
@@ -29,9 +42,15 @@ fun ResultScreen(
     totalPairs: Int,
     accuracyPercent: Int,
     onPlayAgain: () -> Unit,
+    onChangeThemeOrDifficulty: () -> Unit,
     onBackToHome: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val difficulty = remember(difficultyId) { GameDifficulty.fromId(difficultyId) }
+    val deckName = remember(deckId) {
+        LocalDeckRepository().getDeckById(deckId)?.name ?: deckId
+    }
+
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         Column(
             modifier = Modifier
@@ -41,28 +60,56 @@ fun ResultScreen(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Surface(
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                modifier = Modifier.size(80.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.EmojiEvents,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.padding(18.dp)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
             Text(
                 text = "Partida Concluída!",
                 style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary
+                color = MaterialTheme.colorScheme.onBackground
             )
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Text(
+                text = "Todos os pares foram encontrados.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
 
             Card(
                 shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
                     modifier = Modifier.padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Text("Tema: $deckId", style = MaterialTheme.typography.titleMedium)
-                    Text("Dificuldade: $difficultyId", style = MaterialTheme.typography.bodyLarge)
-                    Text("Pares: $totalPairs/$totalPairs", style = MaterialTheme.typography.bodyLarge)
-                    Text("Movimentos: $moves", style = MaterialTheme.typography.bodyLarge)
-                    Text("Tempo: ${elapsedSeconds}s", style = MaterialTheme.typography.bodyLarge)
-                    Text("Precisão: $accuracyPercent%", style = MaterialTheme.typography.bodyLarge)
+                    ResultMetricRow(label = "Tema", value = deckName)
+                    ResultMetricRow(label = "Dificuldade", value = difficulty.displayName)
+                    HorizontalDivider()
+                    ResultMetricRow(
+                        label = "Tempo total",
+                        value = TimeFormatter.formatSeconds(elapsedSeconds)
+                    )
+                    ResultMetricRow(label = "Pares encontrados", value = "$totalPairs/$totalPairs")
+                    ResultMetricRow(label = "Movimentos", value = moves.toString())
+                    ResultMetricRow(label = "Precisão", value = "$accuracyPercent%")
                 }
             }
 
@@ -78,18 +125,49 @@ fun ResultScreen(
                 Text("Jogar Novamente")
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             OutlinedButton(
-                onClick = onBackToHome,
+                onClick = onChangeThemeOrDifficulty,
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp)
             ) {
+                Text("Trocar Tema ou Dificuldade")
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            TextButton(
+                onClick = onBackToHome,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+            ) {
                 Text("Voltar ao Menu")
             }
         }
+    }
+}
+
+@Composable
+private fun ResultMetricRow(label: String, value: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
     }
 }
 
@@ -101,10 +179,11 @@ private fun ResultScreenPreview() {
             difficultyId = "MEDIUM",
             deckId = "animals",
             moves = 10,
-            elapsedSeconds = 32L,
+            elapsedSeconds = 42L,
             totalPairs = 8,
             accuracyPercent = 80,
             onPlayAgain = {},
+            onChangeThemeOrDifficulty = {},
             onBackToHome = {}
         )
     }
