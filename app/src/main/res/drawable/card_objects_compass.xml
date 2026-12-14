@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Outer Ring -->
+    <path android:fillColor="#D97706" android:pathData="M48,16 A32,32 0 1,0 48.01,16 Z" />
+    <path android:fillColor="#F8FAFC" android:pathData="M48,22 A26,26 0 1,0 48.01,22 Z" />
+    <!-- Needle North -->
+    <path android:fillColor="#EF4444" android:pathData="M48,28 L55,48 L41,48 Z" />
+    <!-- Needle South -->
+    <path android:fillColor="#334155" android:pathData="M41,48 L55,48 L48,68 Z" />
+    <!-- Center Pin -->
+    <path android:fillColor="#F59E0B" android:pathData="M48,45 A3,3 0 1,0 48.01,45 Z" />
+</vector>

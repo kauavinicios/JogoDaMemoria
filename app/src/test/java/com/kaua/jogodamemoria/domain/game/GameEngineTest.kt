@@ -30,6 +30,22 @@ class GameEngineTest {
     }
 
     @Test
+    fun `createNewGame supports custom difficulty with clamped pairs and adaptive columns`() {
+        val engine = GameEngine(Random(99))
+        val deck = repository.getDeckById("objects")!!
+
+        val smallCustom = engine.createNewGame(deck, GameDifficulty.CUSTOM, customPairs = 2)
+        assertEquals(GameDifficulty.MIN_CUSTOM_PAIRS, smallCustom.totalPairs)
+        assertEquals(GameDifficulty.MIN_CUSTOM_PAIRS * 2, smallCustom.cards.size)
+        assertEquals(2, smallCustom.columns)
+
+        val largeCustom = engine.createNewGame(deck, GameDifficulty.CUSTOM, customPairs = 25)
+        assertEquals(GameDifficulty.MAX_CUSTOM_PAIRS, largeCustom.totalPairs)
+        assertEquals(GameDifficulty.MAX_CUSTOM_PAIRS * 2, largeCustom.cards.size)
+        assertEquals(5, largeCustom.columns)
+    }
+
+    @Test
     fun `flipCard matches pair, ignores duplicate tap and completes game`() {
         val engine = GameEngine(Random(7))
         val deck = repository.getDeckById("food")!!

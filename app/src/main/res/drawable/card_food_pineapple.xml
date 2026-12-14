@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Crown Leaves -->
+    <path android:fillColor="#16A34A" android:pathData="M48,12 L55,34 L41,34 Z" />
+    <path android:fillColor="#22C55E" android:pathData="M32,18 L46,35 L35,37 Z M64,18 L61,37 L50,35 Z" />
+    <!-- Body -->
+    <path android:fillColor="#F59E0B" android:pathData="M48,33 C34,33 27,44 27,58 C27,74 36,83 48,83 C60,83 69,74 69,58 C69,44 62,33 48,33 Z" />
+    <!-- Diamond Pattern -->
+    <path android:strokeColor="#B45309" android:strokeWidth="2" android:fillColor="#00000000" android:pathData="M33,44 L61,72 M29,56 L51,78 M41,37 L67,63 M63,44 L35,72 M67,56 L45,78 M55,37 L29,63" />
+</vector>

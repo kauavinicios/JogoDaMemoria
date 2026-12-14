@@ -193,7 +193,7 @@ private fun HistoryResultCard(
                         color = MaterialTheme.colorScheme.primaryContainer
                     ) {
                         Text(
-                            text = result.difficulty.displayName,
+                            text = GameDifficulty.formatLabel(result.difficulty, result.totalPairs),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)

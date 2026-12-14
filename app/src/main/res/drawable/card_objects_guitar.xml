@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Neck & Headstock -->
+    <path android:fillColor="#78350F" android:pathData="M44,14 L52,14 L51,46 L45,46 Z" />
+    <path android:fillColor="#451A03" android:pathData="M42,10 L54,10 L52,18 L44,18 Z" />
+    <!-- Body -->
+    <path android:fillColor="#D97706" android:pathData="M48,40 C36,40 31,48 33,56 C27,60 25,70 30,78 C36,85 60,85 66,78 C71,70 69,60 63,56 C65,48 60,40 48,40 Z" />
+    <!-- Sound Hole & Bridge -->
+    <path android:fillColor="#451A03" android:pathData="M48,51 A6.5,6.5 0 1,0 48.01,51 Z" />
+    <path android:fillColor="#1E293B" android:pathData="M40,71 L56,71 L56,75 L40,75 Z" />
+</vector>

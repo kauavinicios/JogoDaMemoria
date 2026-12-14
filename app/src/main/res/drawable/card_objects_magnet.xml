@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- U-Shape Magnet -->
+    <path android:fillColor="#DC2626" android:pathData="M24,20 L38,20 L38,52 C38,60 42,64 48,64 C54,64 58,60 58,52 L58,20 L72,20 L72,52 C72,68 62,78 48,78 C34,78 24,68 24,52 Z" />
+    <!-- Metal Tips -->
+    <path android:fillColor="#CBD5E1" android:pathData="M24,20 L38,20 L38,34 L24,34 Z M58,20 L72,20 L72,34 L58,34 Z" />
+</vector>

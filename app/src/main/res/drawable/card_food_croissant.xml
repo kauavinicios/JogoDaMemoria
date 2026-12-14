@@ -1,0 +1,12 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Body -->
+    <path android:fillColor="#D97706" android:pathData="M18,62 C18,40 32,30 48,30 C64,30 78,40 78,62 C72,66 64,62 60,57 C55,55 41,55 36,57 C32,62 24,66 18,62 Z" />
+    <!-- Center Segment -->
+    <path android:fillColor="#F59E0B" android:pathData="M37,32 C42,27 54,27 59,32 L61,57 C55,54 41,54 35,57 Z" />
+    <!-- Fold Lines -->
+    <path android:strokeColor="#92400E" android:strokeWidth="2.2" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M36,33 L35,56 M60,33 L61,56 M26,42 L29,60 M70,42 L67,60" />
+</vector>

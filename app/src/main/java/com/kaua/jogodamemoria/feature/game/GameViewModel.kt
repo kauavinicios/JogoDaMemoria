@@ -8,9 +8,11 @@ import com.kaua.jogodamemoria.MemoryGameApplication
 import com.kaua.jogodamemoria.core.navigation.AppRoute
 import com.kaua.jogodamemoria.core.util.SoundEffectsPlayer
 import com.kaua.jogodamemoria.data.local.preferences.SharedPreferencesTimerSnapshotStore
+import com.kaua.jogodamemoria.data.repository.AchievementRepository
 import com.kaua.jogodamemoria.data.repository.DeckRepository
 import com.kaua.jogodamemoria.data.repository.GameRepository
 import com.kaua.jogodamemoria.data.repository.LocalDeckRepository
+import com.kaua.jogodamemoria.domain.achievements.AchievementManager
 import com.kaua.jogodamemoria.domain.game.AndroidTimeProvider
 import com.kaua.jogodamemoria.domain.game.FlipOutcome
 import com.kaua.jogodamemoria.domain.game.GameBoardState
@@ -24,6 +26,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -34,6 +37,8 @@ data class GameUiState(
     val isPaused: Boolean = false,
     val showRestartConfirmation: Boolean = false,
     val showAbandonConfirmation: Boolean = false,
+    val isPersistenceComplete: Boolean = false,
+    val newlyUnlockedAchievementIds: List<String> = emptyList(),
     val hasNavigatedToResult: Boolean = false
 )
 
@@ -45,6 +50,7 @@ class GameViewModel(
     private val appContainer = (application as? MemoryGameApplication)?.appContainer
     private val deckRepository: DeckRepository = appContainer?.deckRepository ?: LocalDeckRepository()
     private val gameRepository: GameRepository? = appContainer?.gameRepository
+    private val achievementRepository: AchievementRepository? = appContainer?.achievementRepository
     private val settingsRepository = appContainer?.settingsRepository
     private val soundEffectsPlayer = SoundEffectsPlayer()
     private val gameEngine = GameEngine()
@@ -55,6 +61,10 @@ class GameViewModel(
 
     private val difficulty: GameDifficulty = GameDifficulty.fromId(
         savedStateHandle.get<String>(AppRoute.Game.ARG_DIFFICULTY_ID).orEmpty()
+    )
+    private val requestedPairs: Int = GameDifficulty.sanitizePairs(
+        difficulty = difficulty,
+        requestedPairs = savedStateHandle.get<Int>(AppRoute.Game.ARG_TOTAL_PAIRS)
     )
     private val deck: CardDeck = deckRepository.getDeckById(
         savedStateHandle.get<String>(AppRoute.Game.ARG_DECK_ID).orEmpty()
@@ -68,7 +78,11 @@ class GameViewModel(
 
     private val _uiState = MutableStateFlow(
         GameUiState(
-            board = gameEngine.createNewGame(deck = deck, difficulty = difficulty)
+            board = gameEngine.createNewGame(
+                deck = deck,
+                difficulty = difficulty,
+                customPairs = requestedPairs
+            )
         )
     )
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
@@ -179,10 +193,20 @@ class GameViewModel(
     }
 
     fun confirmRestart() {
+        val current = _uiState.value
+        if (!current.board.isCompleted && current.board.moves > 0) {
+            viewModelScope.launch {
+                settingsRepository?.resetCurrentWinStreak()
+            }
+        }
         mismatchResetJob?.cancel()
         hasSavedResult = false
         currentSessionId = UUID.randomUUID().toString()
-        val freshBoard = gameEngine.createNewGame(deck = deck, difficulty = difficulty)
+        val freshBoard = gameEngine.createNewGame(
+            deck = deck,
+            difficulty = difficulty,
+            customPairs = requestedPairs
+        )
         gameTimer.start(currentSessionId)
         _uiState.value = GameUiState(
             board = freshBoard,
@@ -201,6 +225,12 @@ class GameViewModel(
     }
 
     fun confirmAbandon() {
+        val current = _uiState.value
+        if (!current.board.isCompleted && current.board.moves > 0) {
+            viewModelScope.launch {
+                settingsRepository?.resetCurrentWinStreak()
+            }
+        }
         mismatchResetJob?.cancel()
         tickerJob?.cancel()
         gameTimer.reset()
@@ -219,8 +249,13 @@ class GameViewModel(
 
     private fun persistCompletedGame(board: GameBoardState, elapsedSeconds: Long) {
         if (hasSavedResult) return
-        val repository = gameRepository ?: return
+        val repository = gameRepository
+        if (repository == null) {
+            _uiState.update { it.copy(isPersistenceComplete = true) }
+            return
+        }
         hasSavedResult = true
+        val completedAt = System.currentTimeMillis()
         val result = GameResult(
             difficulty = board.difficulty,
             deckId = board.deckId,
@@ -230,10 +265,27 @@ class GameViewModel(
             totalPairs = board.totalPairs,
             matchedPairs = board.matchedPairs,
             accuracy = board.accuracy,
-            completedAt = System.currentTimeMillis()
+            completedAt = completedAt
         )
         viewModelScope.launch {
             repository.saveResult(result)
+            val (currentStreak, bestStreak) = settingsRepository?.recordWinStreak() ?: (1 to 1)
+            val allResults = repository.observeAllResults().first()
+            val unlockedMap = achievementRepository?.getUnlockedMap().orEmpty()
+            val evaluation = AchievementManager.evaluate(
+                results = allResults,
+                bestWinStreak = bestStreak,
+                currentWinStreak = currentStreak,
+                previouslyUnlocked = unlockedMap,
+                nowMillis = completedAt
+            )
+            achievementRepository?.saveNewlyUnlocked(evaluation.newlyUnlocked, completedAt)
+            _uiState.update {
+                it.copy(
+                    isPersistenceComplete = true,
+                    newlyUnlockedAchievementIds = evaluation.newlyUnlocked.map { def -> def.id }
+                )
+            }
         }
     }
 

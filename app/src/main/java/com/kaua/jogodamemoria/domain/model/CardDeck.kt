@@ -23,4 +23,7 @@ data class CardDeck(
 
     fun supports(difficulty: GameDifficulty): Boolean =
         cardCount >= difficulty.totalPairs
+
+    fun supportsPairs(totalPairs: Int): Boolean =
+        totalPairs > 0 && cardCount >= totalPairs
 }

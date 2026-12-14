@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Smoke -->
+    <path android:fillColor="#94A3B8" android:pathData="M44,24 A7,7 0 1,0 44.01,24 Z M54,18 A8,8 0 1,0 54.01,18 Z" />
+    <!-- Mountain -->
+    <path android:fillColor="#78350F" android:pathData="M14,80 L38,40 L58,40 L82,80 Z" />
+    <!-- Lava -->
+    <path android:fillColor="#EF4444" android:pathData="M38,40 C42,35 54,35 58,40 L53,54 L48,47 L43,56 Z" />
+    <path android:fillColor="#F97316" android:pathData="M43,39 L53,39 L50,48 L46,48 Z" />
+</vector>

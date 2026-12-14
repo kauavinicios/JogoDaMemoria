@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Ears -->
+    <path android:fillColor="#94A3B8" android:pathData="M24,38 A14,14 0 1,0 24.01,38 Z M72,38 A14,14 0 1,0 72.01,38 Z" />
+    <path android:fillColor="#E2E8F0" android:pathData="M24,39 A8,8 0 1,0 24.01,39 Z M72,39 A8,8 0 1,0 72.01,39 Z" />
+    <!-- Head -->
+    <path android:fillColor="#94A3B8" android:pathData="M48,24 C30,24 22,36 22,52 C22,68 33,78 48,78 C63,78 74,68 74,52 C74,36 66,24 48,24 Z" />
+    <!-- Eyes -->
+    <path android:fillColor="#1E293B" android:pathData="M36,48 A3,3 0 1,0 36.01,48 Z M60,48 A3,3 0 1,0 60.01,48 Z" />
+    <!-- Nose -->
+    <path android:fillColor="#334155" android:pathData="M48,46 C43,46 41,51 41,56 C41,61 44,64 48,64 C52,64 55,61 55,56 C55,51 53,46 48,46 Z" />
+    <!-- Smile -->
+    <path android:strokeColor="#334155" android:strokeWidth="2.2" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M43,69 Q48,73 53,69" />
+</vector>

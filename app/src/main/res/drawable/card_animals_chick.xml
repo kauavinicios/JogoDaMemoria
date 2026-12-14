@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Crest -->
+    <path android:fillColor="#F59E0B" android:pathData="M44,20 C44,14 52,14 51,22 C56,16 61,20 55,26 Z" />
+    <!-- Wings -->
+    <path android:fillColor="#EAB308" android:pathData="M24,48 C15,52 16,64 25,65 Z M72,48 C81,52 80,64 71,65 Z" />
+    <!-- Body -->
+    <path android:fillColor="#FDE047" android:pathData="M48,22 C31,22 22,34 22,52 C22,68 33,77 48,77 C63,77 74,68 74,52 C74,34 65,22 48,22 Z" />
+    <!-- Eyes -->
+    <path android:fillColor="#1E293B" android:pathData="M37,43 A2.6,2.6 0 1,0 37.01,43 Z M59,43 A2.6,2.6 0 1,0 59.01,43 Z" />
+    <!-- Beak -->
+    <path android:fillColor="#EA580C" android:pathData="M43,48 L53,48 L48,55 Z" />
+    <!-- Feet -->
+    <path android:strokeColor="#EA580C" android:strokeWidth="2.5" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M40,76 L40,83 M35,83 L45,83 M56,76 L56,83 M51,83 L61,83" />
+</vector>

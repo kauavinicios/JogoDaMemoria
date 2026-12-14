@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Bells & Legs -->
+    <path android:fillColor="#EF4444" android:pathData="M24,24 C29,17 38,18 39,26 L22,34 C19,30 20,27 24,24 Z M72,24 C67,17 58,18 57,26 L74,34 C77,30 76,27 72,24 Z" />
+    <path android:strokeColor="#334155" android:strokeWidth="4" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M34,74 L28,83 M62,74 L68,83" />
+    <!-- Clock Body -->
+    <path android:fillColor="#DC2626" android:pathData="M48,24 A28,28 0 1,0 48.01,24 Z" />
+    <path android:fillColor="#F8FAFC" android:pathData="M48,30 A22,22 0 1,0 48.01,30 Z" />
+    <!-- Hands -->
+    <path android:strokeColor="#1E293B" android:strokeWidth="3" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M48,52 L48,37 M48,52 L59,56" />
+    <path android:fillColor="#EF4444" android:pathData="M48,49 A3,3 0 1,0 48.01,49 Z" />
+</vector>

@@ -6,13 +6,18 @@ import com.kaua.jogodamemoria.domain.model.GameDifficulty
 
 object GameRules {
 
-    fun validateDeckForDifficulty(deck: CardDeck, difficulty: GameDifficulty) {
+    fun validateDeckForDifficulty(
+        deck: CardDeck,
+        difficulty: GameDifficulty,
+        totalPairs: Int = difficulty.totalPairs
+    ) {
         val uniqueIds = deck.cards.map { it.id }.toSet()
         require(uniqueIds.size == deck.cards.size) {
             "O tema '${deck.name}' possui identificadores de cartas duplicados (RN018)."
         }
-        require(deck.supports(difficulty)) {
-            "O tema '${deck.name}' precisa de ao menos ${difficulty.totalPairs} pares para a dificuldade ${difficulty.displayName} (RN019)."
+        val resolvedPairs = GameDifficulty.sanitizePairs(difficulty, totalPairs)
+        require(deck.supportsPairs(resolvedPairs)) {
+            "O tema '${deck.name}' precisa de ao menos $resolvedPairs pares para a dificuldade ${difficulty.displayName} (RN019)."
         }
     }
 

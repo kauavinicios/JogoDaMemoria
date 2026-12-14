@@ -9,8 +9,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.WorkspacePremium
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -31,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.kaua.jogodamemoria.core.theme.JogoDaMemoriaTheme
 import com.kaua.jogodamemoria.core.util.TimeFormatter
 import com.kaua.jogodamemoria.data.repository.LocalDeckRepository
+import com.kaua.jogodamemoria.domain.achievements.AchievementManager
 import com.kaua.jogodamemoria.domain.model.GameDifficulty
 
 @Composable
@@ -44,11 +48,16 @@ fun ResultScreen(
     onPlayAgain: () -> Unit,
     onChangeThemeOrDifficulty: () -> Unit,
     onBackToHome: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    unlockedAchievementIds: List<String> = emptyList(),
+    onOpenAchievements: () -> Unit = {}
 ) {
     val difficulty = remember(difficultyId) { GameDifficulty.fromId(difficultyId) }
     val deckName = remember(deckId) {
         LocalDeckRepository().getDeckById(deckId)?.name ?: deckId
+    }
+    val unlockedAchievements = remember(unlockedAchievementIds) {
+        unlockedAchievementIds.mapNotNull(AchievementManager::findById)
     }
 
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
@@ -56,6 +65,7 @@ fun ResultScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
                 .padding(24.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
@@ -88,7 +98,48 @@ fun ResultScreen(
                 modifier = Modifier.padding(top = 4.dp)
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            if (unlockedAchievements.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(16.dp))
+                Card(
+                    onClick = onOpenAchievements,
+                    shape = MaterialTheme.shapes.medium,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.tertiaryContainer
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.WorkspacePremium,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                            modifier = Modifier.size(30.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (unlockedAchievements.size == 1) {
+                                    "Nova conquista desbloqueada!"
+                                } else {
+                                    "${unlockedAchievements.size} novas conquistas desbloqueadas!"
+                                },
+                                style = MaterialTheme.typography.titleSmall,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                            Text(
+                                text = unlockedAchievements.joinToString(" • ") { it.title },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.85f)
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
 
             Card(
                 shape = MaterialTheme.shapes.large,
@@ -101,7 +152,10 @@ fun ResultScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     ResultMetricRow(label = "Tema", value = deckName)
-                    ResultMetricRow(label = "Dificuldade", value = difficulty.displayName)
+                    ResultMetricRow(
+                        label = "Dificuldade",
+                        value = GameDifficulty.formatLabel(difficulty, totalPairs)
+                    )
                     HorizontalDivider()
                     ResultMetricRow(
                         label = "Tempo total",
@@ -182,6 +236,7 @@ private fun ResultScreenPreview() {
             elapsedSeconds = 42L,
             totalPairs = 8,
             accuracyPercent = 80,
+            unlockedAchievementIds = listOf("first_win"),
             onPlayAgain = {},
             onChangeThemeOrDifficulty = {},
             onBackToHome = {}

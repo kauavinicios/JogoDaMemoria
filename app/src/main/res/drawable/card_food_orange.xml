@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Leaf & Stem -->
+    <path android:fillColor="#16A34A" android:pathData="M48,24 C56,14 68,16 68,24 C62,28 54,28 48,24 Z" />
+    <path android:strokeColor="#78350F" android:strokeWidth="3" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M48,16 L48,27" />
+    <!-- Orange Body -->
+    <path android:fillColor="#F97316" android:pathData="M48,25 A28,28 0 1,0 48.01,25 Z" />
+    <!-- Highlight & Pores -->
+    <path android:fillColor="#FDBA74" android:pathData="M34,36 C28,42 28,50 32,54 C32,46 35,40 41,36 Z" />
+    <path android:fillColor="#C2410C" android:pathData="M56,42 A1.5,1.5 0 1,0 56.01,42 Z M62,54 A1.5,1.5 0 1,0 62.01,54 Z M48,64 A1.5,1.5 0 1,0 48.01,64 Z" />
+</vector>

@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Popcorn puffs -->
+    <path android:fillColor="#FEF3C7" android:pathData="M34,34 A8,8 0 1,0 34.01,34 Z M48,28 A9,9 0 1,0 48.01,28 Z M62,34 A8,8 0 1,0 62.01,34 Z M40,39 A8,8 0 1,0 40.01,39 Z M55,39 A8,8 0 1,0 55.01,39 Z" />
+    <path android:fillColor="#FDE68A" android:pathData="M45,32 A4,4 0 1,0 45.01,32 Z M58,36 A3.5,3.5 0 1,0 58.01,36 Z" />
+    <!-- Bucket -->
+    <path android:fillColor="#EF4444" android:pathData="M26,42 L70,42 L63,82 L33,82 Z" />
+    <!-- White Stripes -->
+    <path android:fillColor="#FFFFFF" android:pathData="M36,42 L43,42 L44,82 L38,82 Z M53,42 L60,42 L58,82 L52,82 Z" />
+</vector>

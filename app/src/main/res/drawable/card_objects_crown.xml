@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Crown Body -->
+    <path android:fillColor="#FACC15" android:pathData="M18,32 L32,50 L48,24 L64,50 L78,32 L72,72 L24,72 Z" />
+    <!-- Band -->
+    <path android:fillColor="#EAB308" android:pathData="M24,64 L72,64 L72,74 L24,74 Z" />
+    <!-- Gems -->
+    <path android:fillColor="#EF4444" android:pathData="M48,45 A4,4 0 1,0 48.01,45 Z" />
+    <path android:fillColor="#3B82F6" android:pathData="M32,54 A3,3 0 1,0 32.01,54 Z M64,54 A3,3 0 1,0 64.01,54 Z" />
+    <path android:fillColor="#FDE047" android:pathData="M18,28 A4,4 0 1,0 18.01,28 Z M48,20 A4,4 0 1,0 48.01,20 Z M78,28 A4,4 0 1,0 78.01,28 Z" />
+</vector>

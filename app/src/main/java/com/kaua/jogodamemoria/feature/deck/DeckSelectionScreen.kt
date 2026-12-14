@@ -54,6 +54,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun DeckSelectionScreen(
     difficultyId: String,
+    totalPairs: Int,
     onSelectDeck: (String) -> Unit,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier
@@ -61,6 +62,9 @@ fun DeckSelectionScreen(
     val context = LocalContext.current
     val appContainer = (context.applicationContext as? MemoryGameApplication)?.appContainer
     val difficulty = remember(difficultyId) { GameDifficulty.fromId(difficultyId) }
+    val resolvedPairs = remember(difficulty, totalPairs) {
+        GameDifficulty.sanitizePairs(difficulty, totalPairs)
+    }
     val decks = remember(appContainer) {
         appContainer?.deckRepository?.getAllDecks() ?: LocalDeckRepository().getAllDecks()
     }
@@ -69,10 +73,10 @@ fun DeckSelectionScreen(
     }
     val scope = rememberCoroutineScope()
 
-    LaunchedEffect(appContainer, decks) {
+    LaunchedEffect(appContainer, decks, resolvedPairs) {
         val lastDeckId = appContainer?.settingsRepository?.userPreferences?.first()?.lastSelectedDeckId
         if (!lastDeckId.isNullOrBlank()) {
-            decks.firstOrNull { it.id == lastDeckId && it.supports(difficulty) }?.let {
+            decks.firstOrNull { it.id == lastDeckId && it.supportsPairs(resolvedPairs) }?.let {
                 selectedDeck = it
             }
         }
@@ -107,7 +111,7 @@ fun DeckSelectionScreen(
                     color = MaterialTheme.colorScheme.primaryContainer
                 ) {
                     Text(
-                        text = "Dificuldade: ${difficulty.displayName} (${difficulty.totalPairs} pares)",
+                        text = "Dificuldade: ${GameDifficulty.formatLabel(difficulty, resolvedPairs)}",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -121,12 +125,13 @@ fun DeckSelectionScreen(
                     contentPadding = PaddingValues(bottom = 16.dp)
                 ) {
                     items(decks, key = { it.id }) { deck ->
+                        val isCompatible = deck.supportsPairs(resolvedPairs)
                         DeckOptionCard(
                             deck = deck,
                             isSelected = deck.id == selectedDeck.id,
-                            isCompatible = deck.supports(difficulty),
+                            isCompatible = isCompatible,
                             onClick = {
-                                if (deck.supports(difficulty)) {
+                                if (isCompatible) {
                                     selectedDeck = deck
                                 }
                             }
@@ -142,7 +147,7 @@ fun DeckSelectionScreen(
                     }
                     onSelectDeck(selectedDeck.id)
                 },
-                enabled = selectedDeck.supports(difficulty),
+                enabled = selectedDeck.supportsPairs(resolvedPairs),
                 shape = MaterialTheme.shapes.medium,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -253,6 +258,7 @@ private fun DeckSelectionScreenPreview() {
     JogoDaMemoriaTheme {
         DeckSelectionScreen(
             difficultyId = "MEDIUM",
+            totalPairs = 8,
             onSelectDeck = {},
             onNavigateBack = {}
         )

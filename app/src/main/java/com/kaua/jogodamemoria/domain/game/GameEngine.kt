@@ -14,6 +14,7 @@ data class GameBoardState(
     val moves: Int = 0,
     val matchedPairs: Int = 0,
     val totalPairs: Int,
+    val columns: Int = difficulty.columns,
     val isAwaitingMismatchReset: Boolean = false,
     val isCompleted: Boolean = false
 ) {
@@ -37,11 +38,14 @@ class GameEngine(
 
     fun createNewGame(
         deck: CardDeck,
-        difficulty: GameDifficulty
+        difficulty: GameDifficulty,
+        customPairs: Int? = null
     ): GameBoardState {
-        GameRules.validateDeckForDifficulty(deck, difficulty)
+        val resolvedPairs = GameDifficulty.sanitizePairs(difficulty, customPairs)
+        val columns = GameDifficulty.columnsForPairs(difficulty, resolvedPairs)
+        GameRules.validateDeckForDifficulty(deck, difficulty, resolvedPairs)
 
-        val chosenDefinitions = deck.cards.shuffled(random).take(difficulty.totalPairs)
+        val chosenDefinitions = deck.cards.shuffled(random).take(resolvedPairs)
         var nextUniqueId = 1
         val boardCards = chosenDefinitions
             .flatMap { definition ->
@@ -69,7 +73,8 @@ class GameEngine(
             deckId = deck.id,
             deckName = deck.name,
             cards = boardCards,
-            totalPairs = difficulty.totalPairs
+            totalPairs = resolvedPairs,
+            columns = columns
         )
     }
 

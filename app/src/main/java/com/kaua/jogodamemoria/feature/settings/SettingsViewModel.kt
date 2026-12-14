@@ -69,6 +69,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         showClearConfirmation.value = false
         viewModelScope.launch {
             gameRepository?.clearHistory()
+            settingsRepository?.clearStreakStats()
             historyClearedFeedback.value = true
         }
     }

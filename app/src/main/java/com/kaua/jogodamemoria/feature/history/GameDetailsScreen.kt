@@ -91,7 +91,13 @@ fun GameDetailsScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         DetailRow("Tema", item.deckName)
-                        DetailRow("Dificuldade", item.difficulty.displayName)
+                        DetailRow(
+                            "Dificuldade",
+                            com.kaua.jogodamemoria.domain.model.GameDifficulty.formatLabel(
+                                item.difficulty,
+                                item.totalPairs
+                            )
+                        )
                         DetailRow("Modo", if (item.gameMode == GameResult.MODE_CLASSIC) "Clássico" else item.gameMode)
                         DetailRow("Concluída em", TimeFormatter.formatDateTime(item.completedAt))
                         HorizontalDivider()

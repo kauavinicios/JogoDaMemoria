@@ -41,12 +41,19 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kaua.jogodamemoria.core.util.TimeFormatter
+import com.kaua.jogodamemoria.domain.model.GameDifficulty
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GameScreen(
-    onGameFinished: (moves: Int, elapsedSeconds: Long, totalPairs: Int, accuracyPercent: Int) -> Unit,
+    onGameFinished: (
+        moves: Int,
+        elapsedSeconds: Long,
+        totalPairs: Int,
+        accuracyPercent: Int,
+        unlockedAchievementIds: List<String>
+    ) -> Unit,
     onAbandonGame: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: GameViewModel = viewModel()
@@ -69,15 +76,16 @@ fun GameScreen(
         }
     }
 
-    LaunchedEffect(board.isCompleted, uiState.hasNavigatedToResult) {
-        if (board.isCompleted && !uiState.hasNavigatedToResult) {
+    LaunchedEffect(board.isCompleted, uiState.isPersistenceComplete, uiState.hasNavigatedToResult) {
+        if (board.isCompleted && uiState.isPersistenceComplete && !uiState.hasNavigatedToResult) {
             delay(450L)
             viewModel.markResultNavigated()
             onGameFinished(
                 board.moves,
                 uiState.elapsedSeconds,
                 board.totalPairs,
-                board.accuracyPercent
+                board.accuracyPercent,
+                uiState.newlyUnlockedAchievementIds
             )
         }
     }
@@ -97,7 +105,7 @@ fun GameScreen(
                             style = MaterialTheme.typography.titleLarge
                         )
                         Text(
-                            text = "Dificuldade: ${board.difficulty.displayName}",
+                            text = "Dificuldade: ${GameDifficulty.formatLabel(board.difficulty, board.totalPairs)}",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -149,7 +157,7 @@ fun GameScreen(
                     .weight(1f),
                 contentAlignment = Alignment.Center
             ) {
-                val columns = board.difficulty.columns
+                val columns = board.columns
                 val rows = (board.cards.size + columns - 1) / columns
                 val spacing = 8.dp
                 val cellWidth = (maxWidth - spacing * (columns - 1)) / columns

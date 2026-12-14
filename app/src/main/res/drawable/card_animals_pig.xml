@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Ears -->
+    <path android:fillColor="#F472B6" android:pathData="M25,24 L38,30 L26,42 Z M71,24 L58,30 L70,42 Z" />
+    <!-- Head -->
+    <path android:fillColor="#FBCFE8" android:pathData="M48,24 C29,24 20,36 20,52 C20,69 32,78 48,78 C64,78 76,69 76,52 C76,36 67,24 48,24 Z" />
+    <!-- Eyes -->
+    <path android:fillColor="#1E293B" android:pathData="M35,44 A2.8,2.8 0 1,0 35.01,44 Z M61,44 A2.8,2.8 0 1,0 61.01,44 Z" />
+    <!-- Snout -->
+    <path android:fillColor="#F472B6" android:pathData="M48,50 C39,50 35,55 35,61 C35,67 40,70 48,70 C56,70 61,67 61,61 C61,55 57,50 48,50 Z" />
+    <!-- Nostrils -->
+    <path android:fillColor="#9D174D" android:pathData="M43,60 A2.2,2.2 0 1,0 43.01,60 Z M53,60 A2.2,2.2 0 1,0 53.01,60 Z" />
+</vector>

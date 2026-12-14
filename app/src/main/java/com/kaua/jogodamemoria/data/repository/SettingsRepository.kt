@@ -10,6 +10,9 @@ interface SettingsRepository {
     suspend fun setThemeMode(themeMode: ThemeMode)
     suspend fun setSoundEnabled(enabled: Boolean)
     suspend fun setLastSelectedDeckId(deckId: String)
+    suspend fun recordWinStreak(): Pair<Int, Int>
+    suspend fun resetCurrentWinStreak()
+    suspend fun clearStreakStats()
 }
 
 class DataStoreSettingsRepository(
@@ -28,5 +31,16 @@ class DataStoreSettingsRepository(
 
     override suspend fun setLastSelectedDeckId(deckId: String) {
         dataSource.setLastSelectedDeckId(deckId)
+    }
+
+    override suspend fun recordWinStreak(): Pair<Int, Int> =
+        dataSource.recordWinStreak()
+
+    override suspend fun resetCurrentWinStreak() {
+        dataSource.resetCurrentWinStreak()
+    }
+
+    override suspend fun clearStreakStats() {
+        dataSource.clearStreakStats()
     }
 }

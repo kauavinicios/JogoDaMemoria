@@ -1,0 +1,19 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Body -->
+    <path android:fillColor="#2D3748" android:pathData="M48,14 C31,14 23,28 23,52 C23,72 32,82 48,82 C64,82 73,72 73,52 C73,28 65,14 48,14 Z" />
+    <!-- Flippers -->
+    <path android:fillColor="#1A202C" android:pathData="M24,42 C16,46 14,58 19,64 C22,60 25,52 26,44 Z" />
+    <path android:fillColor="#1A202C" android:pathData="M72,42 C80,46 82,58 77,64 C74,60 71,52 70,44 Z" />
+    <!-- Belly -->
+    <path android:fillColor="#F7FAFC" android:pathData="M48,26 C37,26 31,37 31,55 C31,70 38,78 48,78 C58,78 65,70 65,55 C65,37 59,26 48,26 Z" />
+    <!-- Eyes -->
+    <path android:fillColor="#1A202C" android:pathData="M39,34 A3,3 0 1,0 39.01,34 Z M57,34 A3,3 0 1,0 57.01,34 Z" />
+    <!-- Beak -->
+    <path android:fillColor="#F59E0B" android:pathData="M42,39 L54,39 L48,47 Z" />
+    <!-- Feet -->
+    <path android:fillColor="#F59E0B" android:pathData="M34,80 C34,76 42,76 43,80 L43,84 L32,84 Z M53,80 C54,76 62,76 62,80 L64,84 L53,84 Z" />
+</vector>

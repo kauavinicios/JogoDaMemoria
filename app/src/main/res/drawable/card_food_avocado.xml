@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Outer Skin -->
+    <path android:fillColor="#15803D" android:pathData="M48,14 C36,14 31,29 28,42 C24,57 28,82 48,82 C68,82 72,57 68,42 C65,29 60,14 48,14 Z" />
+    <!-- Flesh -->
+    <path android:fillColor="#BEF264" android:pathData="M48,19 C39,19 35,31 32,43 C29,56 32,77 48,77 C64,77 67,56 64,43 C61,31 57,19 48,19 Z" />
+    <!-- Pit -->
+    <path android:fillColor="#78350F" android:pathData="M48,47 A11,11 0 1,0 48.01,47 Z" />
+    <path android:fillColor="#A16207" android:pathData="M44,52 A3,3 0 1,0 44.01,52 Z" />
+</vector>

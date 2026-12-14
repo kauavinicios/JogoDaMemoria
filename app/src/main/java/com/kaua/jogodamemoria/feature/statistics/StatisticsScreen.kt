@@ -1,6 +1,8 @@
 package com.kaua.jogodamemoria.feature.statistics
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,6 +17,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -23,18 +26,23 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kaua.jogodamemoria.core.util.TimeFormatter
+import com.kaua.jogodamemoria.domain.statistics.PerformanceEvolution
+import com.kaua.jogodamemoria.domain.statistics.TimelinePoint
 import java.util.Locale
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,7 +92,7 @@ fun StatisticsScreen(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Jogue e conclua partidas para visualizar médias e recordes.",
+                    text = "Jogue e conclua partidas para visualizar médias, sequências e recordes.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center
@@ -98,6 +106,13 @@ fun StatisticsScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
             ) {
+                item {
+                    StreakHighlightCard(
+                        currentStreak = stats.currentWinStreak,
+                        bestStreak = stats.bestWinStreak
+                    )
+                }
+
                 item {
                     SectionTitle("Resumo Geral")
                     Spacer(modifier = Modifier.height(8.dp))
@@ -142,6 +157,12 @@ fun StatisticsScreen(
                             )
                         }
                     }
+                }
+
+                item {
+                    SectionTitle("Evolução de Desempenho")
+                    Spacer(modifier = Modifier.height(8.dp))
+                    EvolutionCard(evolution = stats.evolution)
                 }
 
                 item {
@@ -199,6 +220,166 @@ fun StatisticsScreen(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StreakHighlightCard(
+    currentStreak: Int,
+    bestStreak: Int
+) {
+    Card(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(18.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.LocalFireDepartment,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.size(32.dp)
+                )
+                Column {
+                    Text(
+                        text = "Sequência de Vitórias",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                    Text(
+                        text = "Atual: $currentStreak • Recorde: $bestStreak",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
+                    )
+                }
+            }
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.7f)
+            ) {
+                Text(
+                    text = "${currentStreak}x",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EvolutionCard(evolution: PerformanceEvolution) {
+    Card(
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text(
+                text = "Últimas ${evolution.recentGamesCount} partidas",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            val accuracyDeltaText = evolution.accuracyTrendDelta?.let { delta ->
+                val rounded = delta.roundToInt()
+                when {
+                    rounded > 0 -> " (+$rounded% vs. anteriores)"
+                    rounded < 0 -> " ($rounded% vs. anteriores)"
+                    else -> " (estável)"
+                }
+            }.orEmpty()
+
+            val timeDeltaText = evolution.timeTrendDeltaSeconds?.let { delta ->
+                val rounded = delta.roundToInt()
+                when {
+                    rounded < 0 -> " (${rounded}s mais rápido)"
+                    rounded > 0 -> " (+${rounded}s)"
+                    else -> " (estável)"
+                }
+            }.orEmpty()
+
+            StatRow(
+                "Precisão recente",
+                "${evolution.recentAverageAccuracy.roundToInt()}%$accuracyDeltaText"
+            )
+            StatRow(
+                "Tempo médio recente",
+                "${TimeFormatter.formatSeconds(evolution.recentAverageTimeSeconds.toLong())}$timeDeltaText"
+            )
+
+            if (evolution.timelinePoints.isNotEmpty()) {
+                HorizontalDivider()
+                Text(
+                    text = "Linha do tempo de precisão",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                TimelineAccuracyChart(points = evolution.timelinePoints)
+            }
+        }
+    }
+}
+
+@Composable
+private fun TimelineAccuracyChart(points: List<TimelinePoint>) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(112.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.Bottom
+    ) {
+        points.forEach { point ->
+            val fraction = (point.accuracy / 100.0).toFloat().coerceIn(0.12f, 1f)
+            Column(
+                modifier = Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Bottom
+            ) {
+                Text(
+                    text = "${point.accuracy.toInt()}%",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(72.dp),
+                    contentAlignment = Alignment.BottomCenter
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height((72.dp * fraction))
+                            .clip(MaterialTheme.shapes.extraSmall)
+                            .background(MaterialTheme.colorScheme.primary)
+                    )
+                }
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = point.label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

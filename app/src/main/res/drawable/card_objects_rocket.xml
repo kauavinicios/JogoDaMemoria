@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Flame -->
+    <path android:fillColor="#F97316" android:pathData="M42,68 L54,68 L48,86 Z" />
+    <path android:fillColor="#FACC15" android:pathData="M45,68 L51,68 L48,78 Z" />
+    <!-- Fins -->
+    <path android:fillColor="#EF4444" android:pathData="M34,54 L20,70 L36,68 Z M62,54 L76,70 L60,68 Z" />
+    <!-- Body -->
+    <path android:fillColor="#F1F5F9" android:pathData="M48,12 C37,24 34,42 36,68 L60,68 C62,42 59,24 48,12 Z" />
+    <!-- Nose Cone -->
+    <path android:fillColor="#EF4444" android:pathData="M48,12 C42,19 39,26 37,32 L59,32 C57,26 54,19 48,12 Z" />
+    <!-- Window -->
+    <path android:fillColor="#38BDF8" android:strokeColor="#334155" android:strokeWidth="2.5" android:pathData="M48,38 A7,7 0 1,0 48.01,38 Z" />
+</vector>

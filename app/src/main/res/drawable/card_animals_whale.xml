@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Water spout -->
+    <path android:strokeColor="#38BDF8" android:strokeWidth="3" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M46,34 Q46,20 38,18 M46,34 Q46,20 54,18" />
+    <!-- Tail -->
+    <path android:fillColor="#0284C7" android:pathData="M72,56 L84,42 C87,46 85,54 79,57 C85,60 87,67 82,70 L70,60 Z" />
+    <!-- Body -->
+    <path android:fillColor="#0EA5E9" android:pathData="M14,58 C14,40 28,34 46,34 C63,34 74,46 74,58 C74,70 60,76 42,76 C24,76 14,70 14,58 Z" />
+    <!-- Belly -->
+    <path android:fillColor="#E0F2FE" android:pathData="M16,60 C22,68 38,73 54,70 C48,76 30,77 19,69 C16,66 15,63 16,60 Z" />
+    <!-- Eye & Smile -->
+    <path android:fillColor="#0F172A" android:pathData="M28,53 A2.6,2.6 0 1,0 28.01,53 Z" />
+    <path android:strokeColor="#0F172A" android:strokeWidth="2" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M19,61 Q26,65 32,61" />
+</vector>

@@ -8,8 +8,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -34,6 +37,7 @@ fun HomeScreen(
     onStartNewGame: () -> Unit,
     onOpenHistory: () -> Unit,
     onOpenStatistics: () -> Unit,
+    onOpenAchievements: () -> Unit,
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -42,13 +46,14 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 24.dp, vertical = 32.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 28.dp),
             verticalArrangement = Arrangement.SpaceBetween,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.padding(top = 24.dp)
+                modifier = Modifier.padding(top = 16.dp, bottom = 24.dp)
             ) {
                 Surface(
                     shape = MaterialTheme.shapes.large,
@@ -137,6 +142,21 @@ fun HomeScreen(
                 }
 
                 OutlinedButton(
+                    onClick = onOpenAchievements,
+                    shape = MaterialTheme.shapes.medium,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.EmojiEvents,
+                        contentDescription = null,
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                    Text(text = "Conquistas")
+                }
+
+                OutlinedButton(
                     onClick = onOpenSettings,
                     shape = MaterialTheme.shapes.medium,
                     modifier = Modifier
@@ -163,6 +183,7 @@ private fun HomeScreenPreview() {
             onStartNewGame = {},
             onOpenHistory = {},
             onOpenStatistics = {},
+            onOpenAchievements = {},
             onOpenSettings = {}
         )
     }
