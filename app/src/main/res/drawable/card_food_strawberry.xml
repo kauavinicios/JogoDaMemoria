@@ -1,0 +1,12 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Body -->
+    <path android:fillColor="#E53935" android:pathData="M48,26 C30,26 22,38 24,52 C27,68 40,80 48,80 C56,80 69,68 72,52 C74,38 66,26 48,26 Z" />
+    <!-- Calyx / Leaves -->
+    <path android:fillColor="#4CAF50" android:pathData="M48,16 L43,25 L32,23 L38,31 L48,29 L58,31 L64,23 L53,25 Z" />
+    <!-- Seeds -->
+    <path android:fillColor="#FFE082" android:pathData="M36,42 A1.8,2.5 0 1,0 36.01,42 Z M48,40 A1.8,2.5 0 1,0 48.01,40 Z M60,42 A1.8,2.5 0 1,0 60.01,42 Z M42,54 A1.8,2.5 0 1,0 42.01,54 Z M54,54 A1.8,2.5 0 1,0 54.01,54 Z M48,66 A1.8,2.5 0 1,0 48.01,66 Z" />
+</vector>

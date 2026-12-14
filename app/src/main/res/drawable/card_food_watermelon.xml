@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Green Rind -->
+    <path android:fillColor="#3C8D3E" android:pathData="M16,66 C34,84 68,78 80,44 L74,40 C63,69 34,74 20,60 Z" />
+    <!-- Pale Inner Rind -->
+    <path android:fillColor="#DCECC7" android:pathData="M20,60 C34,74 63,69 74,40 L70,38 C60,64 34,69 23,57 Z" />
+    <!-- Red Flesh -->
+    <path android:fillColor="#E53935" android:pathData="M44,24 L23,57 C34,69 60,64 70,38 Z" />
+    <!-- Seeds -->
+    <path android:fillColor="#261C1A" android:pathData="M40,42 A2,2.8 0 1,0 40.01,42 Z M50,40 A2,2.8 0 1,0 50.01,40 Z M36,52 A2,2.8 0 1,0 36.01,52 Z M47,53 A2,2.8 0 1,0 47.01,53 Z M58,48 A2,2.8 0 1,0 58.01,48 Z" />
+</vector>

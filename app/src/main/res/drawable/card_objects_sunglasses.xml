@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Frame -->
+    <path android:fillColor="#1F242B" android:pathData="M14,38 L82,38 L82,45 L77,46 C76,58 70,64 60,64 C52,64 49,57 48,47 L46,47 C45,57 42,64 34,64 C24,64 18,58 17,46 L14,45 Z" />
+    <!-- Lenses -->
+    <path android:fillColor="#3A424D" android:pathData="M21,42 L43,42 C43,54 39,59 33,59 C26,59 21,54 21,42 Z" />
+    <path android:fillColor="#3A424D" android:pathData="M53,42 L75,42 C75,54 70,59 63,59 C57,59 53,54 53,42 Z" />
+    <!-- Glare -->
+    <path android:strokeColor="#8E9AA8" android:strokeWidth="2" android:strokeLineCap="round" android:pathData="M24,45 L29,51 M56,45 L61,51" />
+</vector>

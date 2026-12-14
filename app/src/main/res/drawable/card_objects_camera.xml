@@ -1,0 +1,20 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Top Prism & Shutter -->
+    <path android:fillColor="#6A737D" android:pathData="M34,26 L40,20 L56,20 L62,26 Z" />
+    <path android:fillColor="#959DA5" android:pathData="M22,25 L30,25 L30,29 L22,29 Z" />
+    <!-- Body -->
+    <path android:fillColor="#8C959E" android:pathData="M16,32 C16,28 19,26 23,26 L73,26 C77,26 80,28 80,32 L80,68 C80,72 77,74 73,74 L23,74 C19,74 16,72 16,68 Z" />
+    <!-- Grip Strip -->
+    <path android:fillColor="#2D323A" android:pathData="M16,38 L80,38 L80,66 L16,66 Z" />
+    <!-- Lens -->
+    <path android:fillColor="#57606D" android:pathData="M48,36 A16,16 0 1,0 48.01,36 Z" />
+    <path android:fillColor="#1B1F24" android:pathData="M48,40 A12,12 0 1,0 48.01,40 Z" />
+    <path android:fillColor="#34495E" android:pathData="M48,44 A8,8 0 1,0 48.01,44 Z" />
+    <path android:fillColor="#85C1E9" android:pathData="M44,46 A2.5,2.5 0 1,0 44.01,46 Z" />
+    <!-- Flash -->
+    <path android:fillColor="#F6E05E" android:pathData="M67,31 A2.5,2.5 0 1,0 67.01,31 Z" />
+</vector>

@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Crust -->
+    <path android:fillColor="#C98842" android:pathData="M18,74 C28,84 48,84 62,72 L55,64 C44,73 31,73 24,66 Z" />
+    <!-- Cheese Slice -->
+    <path android:fillColor="#F6C84C" android:pathData="M44,16 L20,68 C29,75 45,74 58,64 Z" />
+    <!-- Melted Cheese Drips -->
+    <path android:fillColor="#F6C84C" android:pathData="M34,42 C30,45 27,54 31,56 C35,58 37,50 38,44 Z" />
+    <!-- Pepperoni -->
+    <path android:fillColor="#C9332B" android:pathData="M42,36 A5,5 0 1,0 42.01,36 Z M34,56 A5.5,5.5 0 1,0 34.01,56 Z M48,54 A4.5,4.5 0 1,0 48.01,54 Z" />
+    <!-- Herbs -->
+    <path android:fillColor="#4E8E3A" android:pathData="M38,48 A2,2 0 1,0 38.01,48 Z M46,43 A1.8,1.8 0 1,0 46.01,43 Z M41,62 A2,2 0 1,0 41.01,62 Z" />
+</vector>

@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Headband -->
+    <path android:strokeColor="#3A424D" android:strokeWidth="7" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M22,52 C22,30 33,20 48,20 C63,20 74,30 74,52" />
+    <!-- Ear Cups -->
+    <path android:fillColor="#2B6DA8" android:pathData="M16,48 C16,44 20,42 25,42 L28,42 L28,74 L25,74 C20,74 16,71 16,66 Z" />
+    <path android:fillColor="#2B6DA8" android:pathData="M80,48 C80,44 76,42 71,42 L68,42 L68,74 L71,74 C76,74 80,71 80,66 Z" />
+    <!-- Cushions -->
+    <path android:fillColor="#1F242B" android:pathData="M27,44 L32,44 L32,72 L27,72 Z M64,44 L69,44 L69,72 L64,72 Z" />
+</vector>

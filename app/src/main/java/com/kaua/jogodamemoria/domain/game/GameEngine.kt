@@ -1,0 +1,157 @@
+package com.kaua.jogodamemoria.domain.game
+
+import com.kaua.jogodamemoria.domain.model.BoardCard
+import com.kaua.jogodamemoria.domain.model.CardDeck
+import com.kaua.jogodamemoria.domain.model.GameDifficulty
+import kotlin.random.Random
+
+data class GameBoardState(
+    val difficulty: GameDifficulty,
+    val deckId: String,
+    val deckName: String,
+    val cards: List<BoardCard>,
+    val selectedCardIds: List<Int> = emptyList(),
+    val moves: Int = 0,
+    val matchedPairs: Int = 0,
+    val totalPairs: Int,
+    val isAwaitingMismatchReset: Boolean = false,
+    val isCompleted: Boolean = false
+) {
+    val accuracy: Double
+        get() = GameRules.calculateAccuracy(totalPairs, moves)
+
+    val accuracyPercent: Int
+        get() = accuracy.toInt()
+}
+
+sealed interface FlipOutcome {
+    data object Ignored : FlipOutcome
+    data class FirstCardRevealed(val state: GameBoardState) : FlipOutcome
+    data class MatchFound(val state: GameBoardState, val isGameCompleted: Boolean) : FlipOutcome
+    data class Mismatch(val state: GameBoardState) : FlipOutcome
+}
+
+class GameEngine(
+    private val random: Random = Random.Default
+) {
+
+    fun createNewGame(
+        deck: CardDeck,
+        difficulty: GameDifficulty
+    ): GameBoardState {
+        GameRules.validateDeckForDifficulty(deck, difficulty)
+
+        val chosenDefinitions = deck.cards.shuffled(random).take(difficulty.totalPairs)
+        var nextUniqueId = 1
+        val boardCards = chosenDefinitions
+            .flatMap { definition ->
+                listOf(
+                    BoardCard(
+                        uniqueId = nextUniqueId++,
+                        definitionId = definition.id,
+                        name = definition.name,
+                        imageResource = definition.imageResource,
+                        description = definition.description
+                    ),
+                    BoardCard(
+                        uniqueId = nextUniqueId++,
+                        definitionId = definition.id,
+                        name = definition.name,
+                        imageResource = definition.imageResource,
+                        description = definition.description
+                    )
+                )
+            }
+            .shuffled(random)
+
+        return GameBoardState(
+            difficulty = difficulty,
+            deckId = deck.id,
+            deckName = deck.name,
+            cards = boardCards,
+            totalPairs = difficulty.totalPairs
+        )
+    }
+
+    fun flipCard(state: GameBoardState, uniqueCardId: Int): FlipOutcome {
+        val targetCard = state.cards.firstOrNull { it.uniqueId == uniqueCardId }
+            ?: return FlipOutcome.Ignored
+
+        if (!GameRules.canRevealCard(
+                card = targetCard,
+                selectedCount = state.selectedCardIds.size,
+                isAwaitingMismatchReset = state.isAwaitingMismatchReset,
+                isCompleted = state.isCompleted
+            )
+        ) {
+            return FlipOutcome.Ignored
+        }
+
+        val updatedCards = state.cards.map { card ->
+            if (card.uniqueId == uniqueCardId) card.copy(isRevealed = true) else card
+        }
+        val updatedSelection = state.selectedCardIds + uniqueCardId
+
+        if (updatedSelection.size == 1) {
+            return FlipOutcome.FirstCardRevealed(
+                state.copy(
+                    cards = updatedCards,
+                    selectedCardIds = updatedSelection
+                )
+            )
+        }
+
+        val firstCard = updatedCards.first { it.uniqueId == updatedSelection[0] }
+        val secondCard = updatedCards.first { it.uniqueId == updatedSelection[1] }
+        val newMoves = state.moves + 1
+
+        return if (GameRules.isPairMatch(firstCard, secondCard)) {
+            val matchedCards = updatedCards.map { card ->
+                if (card.uniqueId == firstCard.uniqueId || card.uniqueId == secondCard.uniqueId) {
+                    card.copy(isRevealed = false, isMatched = true)
+                } else {
+                    card
+                }
+            }
+            val newMatchedPairs = state.matchedPairs + 1
+            val completed = newMatchedPairs >= state.totalPairs
+            FlipOutcome.MatchFound(
+                state = state.copy(
+                    cards = matchedCards,
+                    selectedCardIds = emptyList(),
+                    moves = newMoves,
+                    matchedPairs = newMatchedPairs,
+                    isAwaitingMismatchReset = false,
+                    isCompleted = completed
+                ),
+                isGameCompleted = completed
+            )
+        } else {
+            FlipOutcome.Mismatch(
+                state = state.copy(
+                    cards = updatedCards,
+                    selectedCardIds = updatedSelection,
+                    moves = newMoves,
+                    isAwaitingMismatchReset = true
+                )
+            )
+        }
+    }
+
+    fun hideMismatchedCards(state: GameBoardState): GameBoardState {
+        if (!state.isAwaitingMismatchReset) return state
+        val hiddenIds = state.selectedCardIds.toSet()
+        val updatedCards = state.cards.map { card ->
+            if (card.uniqueId in hiddenIds && !card.isMatched) {
+                card.copy(isRevealed = false)
+            } else {
+                card
+            }
+        }
+        return state.copy(
+            cards = updatedCards,
+            selectedCardIds = emptyList(),
+            isAwaitingMismatchReset = false
+        )
+    }
+}

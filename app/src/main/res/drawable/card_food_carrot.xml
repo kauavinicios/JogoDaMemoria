@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Leaves -->
+    <path android:fillColor="#4E9F3D" android:pathData="M62,32 C66,18 74,14 76,20 C76,25 69,30 64,34 Z" />
+    <path android:fillColor="#3E8630" android:pathData="M64,34 C72,24 82,24 82,30 C80,35 72,36 65,36 Z" />
+    <path android:fillColor="#62B54D" android:pathData="M60,30 C56,18 62,10 67,14 C69,18 65,26 62,31 Z" />
+    <!-- Carrot Body -->
+    <path android:fillColor="#EE7422" android:pathData="M56,28 C64,28 70,34 68,42 C64,54 34,76 20,78 C18,78 17,77 18,74 C22,60 44,32 56,28 Z" />
+    <!-- Ridges -->
+    <path android:strokeColor="#C65812" android:strokeWidth="2.2" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M48,40 L53,45 M38,51 L43,55 M29,62 L33,66" />
+</vector>

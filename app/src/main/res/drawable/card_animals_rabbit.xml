@@ -1,0 +1,23 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Long Ears -->
+    <path android:fillColor="#DCD9D4" android:pathData="M37,12 C32,12 30,26 33,40 L43,40 C44,26 42,12 37,12 Z" />
+    <path android:fillColor="#DCD9D4" android:pathData="M59,12 C54,12 52,26 53,40 L63,40 C66,26 64,12 59,12 Z" />
+    <path android:fillColor="#EFA8B2" android:pathData="M37,16 C35,16 34,26 35.5,37 L40.5,37 C41,26 39,16 37,16 Z" />
+    <path android:fillColor="#EFA8B2" android:pathData="M59,16 C57,16 55,26 55.5,37 L60.5,37 C62,26 61,16 59,16 Z" />
+    <!-- Body -->
+    <path android:fillColor="#DCD9D4" android:pathData="M32,82 C32,64 38,58 48,58 C58,58 64,64 64,82 Z" />
+    <!-- Head -->
+    <path android:fillColor="#E8E5E0" android:pathData="M48,35 C35,35 28,43 28,53 C28,63 36,69 48,69 C60,69 68,63 68,53 C68,43 61,35 48,35 Z" />
+    <!-- Cheeks & Eyes -->
+    <path android:fillColor="#F4B6BE" android:pathData="M34,55 A3.5,2.5 0 1,0 34.01,55 Z" />
+    <path android:fillColor="#F4B6BE" android:pathData="M62,55 A3.5,2.5 0 1,0 62.01,55 Z" />
+    <path android:fillColor="#2B2726" android:pathData="M40,49 A2.8,2.8 0 1,0 40.01,49 Z" />
+    <path android:fillColor="#2B2726" android:pathData="M56,49 A2.8,2.8 0 1,0 56.01,49 Z" />
+    <!-- Nose & Mouth -->
+    <path android:fillColor="#E87A8A" android:pathData="M45.5,54 L50.5,54 L48,57 Z" />
+    <path android:strokeColor="#6D6560" android:strokeWidth="1.8" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M48,57 L48,60 M44,60 Q46,62 48,60 Q50,62 52,60" />
+</vector>

@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Banana Body -->
+    <path android:fillColor="#F5C836" android:pathData="M68,20 C72,22 74,27 73,34 C72,56 54,75 26,74 C19,74 16,68 18,64 C24,62 46,56 59,34 C62,28 63,22 68,20 Z" />
+    <!-- Shading -->
+    <path android:fillColor="#E0AE1E" android:pathData="M73,34 C72,56 54,75 26,74 C22,74 19,71 19,68 C38,70 59,56 67,34 C69,29 70,25 71,24 C73,26 73,30 73,34 Z" />
+    <!-- Tips -->
+    <path android:fillColor="#6B4C23" android:pathData="M66,18 L72,22 L69,25 L64,21 Z" />
+    <path android:fillColor="#6B4C23" android:pathData="M18,64 C16,66 17,70 20,71 L22,66 Z" />
+</vector>

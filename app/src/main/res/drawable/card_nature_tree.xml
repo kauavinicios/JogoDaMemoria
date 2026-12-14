@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Trunk & Branches -->
+    <path android:fillColor="#6E4726" android:pathData="M42,82 L44,52 L34,42 L38,39 L46,47 L46,42 L51,42 L51,48 L59,40 L62,43 L52,53 L54,82 Z" />
+    <!-- Canopy -->
+    <path android:fillColor="#4A8531" android:pathData="M48,14 C35,14 28,23 30,31 C20,33 17,44 23,51 C26,56 35,57 42,54 C46,56 50,56 54,54 C61,57 70,56 73,51 C79,44 76,33 66,31 C68,23 61,14 48,14 Z" />
+    <path android:fillColor="#5EA040" android:pathData="M48,18 C39,18 33,25 35,31 C28,33 25,40 30,45 C36,44 43,45 48,43 C54,45 61,44 66,45 C71,40 68,33 61,31 C63,25 57,18 48,18 Z" />
+</vector>

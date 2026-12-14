@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Straps -->
+    <path android:fillColor="#6E442A" android:pathData="M38,12 L58,12 L58,30 L38,30 Z" />
+    <path android:fillColor="#6E442A" android:pathData="M38,66 L58,66 L58,84 L38,84 Z" />
+    <!-- Case -->
+    <path android:fillColor="#9EA6AF" android:pathData="M48,26 A22,22 0 1,0 48.01,26 Z" />
+    <!-- Dial -->
+    <path android:fillColor="#F5F7FA" android:pathData="M48,30 A18,18 0 1,0 48.01,30 Z" />
+    <!-- Hands -->
+    <path android:strokeColor="#2B3036" android:strokeWidth="2.8" android:strokeLineCap="round" android:pathData="M48,48 L48,36 M48,48 L57,53" />
+    <path android:fillColor="#2B3036" android:pathData="M48,46 A2,2 0 1,0 48.01,46 Z" />
+    <!-- Crown -->
+    <path android:fillColor="#7B848C" android:pathData="M69,45 L73,45 L73,51 L69,51 Z" />
+</vector>

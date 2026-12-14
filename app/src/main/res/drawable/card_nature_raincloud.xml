@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Cloud -->
+    <path android:fillColor="#B8D4E8" android:pathData="M28,58 C18,58 14,50 17,42 C19,35 26,32 32,34 C35,22 48,18 58,24 C64,28 67,34 67,38 C75,38 81,44 80,52 C79,57 73,58 67,58 Z" />
+    <path android:fillColor="#D4E6F4" android:pathData="M30,54 C22,54 19,48 21,42 C23,37 28,35 33,36 C36,27 46,24 54,28 C59,31 61,36 62,39 C68,39 73,44 72,50 C71,53 67,54 62,54 Z" />
+    <!-- Raindrops -->
+    <path android:fillColor="#3E8ED0" android:pathData="M28,63 C25,68 26,72 28,72 C30,72 31,68 28,63 Z M40,65 C37,70 38,74 40,74 C42,74 43,70 40,65 Z M52,63 C49,68 50,72 52,72 C54,72 55,68 52,63 Z M64,65 C61,70 62,74 64,74 C66,74 67,70 64,65 Z M34,74 C31,79 32,83 34,83 C36,83 37,79 34,74 Z M48,74 C45,79 46,83 48,83 C50,83 51,79 48,74 Z M60,74 C57,79 58,83 60,83 C62,83 63,79 60,74 Z" />
+</vector>

@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Cake Sponge -->
+    <path android:fillColor="#F0D098" android:pathData="M20,44 L76,34 L76,74 L20,74 Z" />
+    <!-- Filling & Jam Layers -->
+    <path android:fillColor="#EC829D" android:pathData="M20,54 L76,47 L76,54 L20,60 Z" />
+    <path android:fillColor="#6B422E" android:pathData="M20,66 L76,61 L76,66 L20,70 Z" />
+    <!-- Chocolate Top Frosting -->
+    <path android:fillColor="#5C3624" android:pathData="M20,44 L56,26 L76,34 L76,39 L20,48 Z" />
+    <!-- Strawberry on Top -->
+    <path android:fillColor="#D93232" android:pathData="M56,16 C51,16 49,21 51,26 C53,30 59,30 61,26 C63,21 61,16 56,16 Z" />
+    <path android:fillColor="#4E9F3D" android:pathData="M53,16 L56,12 L59,16 Z" />
+</vector>

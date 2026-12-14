@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Eye Bulges -->
+    <path android:fillColor="#4FA84B" android:pathData="M33,29 A11,11 0 1,0 33.01,29 Z M63,29 A11,11 0 1,0 63.01,29 Z" />
+    <!-- Head / Body -->
+    <path android:fillColor="#5EC15A" android:pathData="M48,28 C28,28 18,40 18,54 C18,69 31,78 48,78 C65,78 78,69 78,54 C78,40 68,28 48,28 Z" />
+    <!-- Throat / Chin -->
+    <path android:fillColor="#C6EEB8" android:pathData="M48,54 C34,54 27,62 29,70 C34,75 41,77 48,77 C55,77 62,75 67,70 C69,62 62,54 48,54 Z" />
+    <!-- Eyes -->
+    <path android:fillColor="#FFFFFF" android:pathData="M33,29 A7,7 0 1,0 33.01,29 Z M63,29 A7,7 0 1,0 63.01,29 Z" />
+    <path android:fillColor="#1D2B1D" android:pathData="M33,29 A3.5,3.5 0 1,0 33.01,29 Z M63,29 A3.5,3.5 0 1,0 63.01,29 Z" />
+    <!-- Cheeks & Smile -->
+    <path android:fillColor="#F49A9A" android:pathData="M29,52 A4,2.8 0 1,0 29.01,52 Z M67,52 A4,2.8 0 1,0 67.01,52 Z" />
+    <path android:strokeColor="#2A5C27" android:strokeWidth="2.5" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M35,51 Q48,60 61,51" />
+</vector>

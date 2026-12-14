@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Dough -->
+    <path android:fillColor="#D99B58" android:fillType="evenOdd" android:pathData="M48,16 A32,32 0 1,0 48.01,16 Z M48,37 A11,11 0 1,0 48.01,37 Z" />
+    <!-- Chocolate Glaze -->
+    <path android:fillColor="#6D432E" android:fillType="evenOdd" android:pathData="M48,16 C31,16 17,29 16,46 C18,52 24,50 28,53 C32,56 36,52 40,55 C44,58 52,58 56,55 C60,52 64,56 68,53 C72,50 78,52 80,46 C79,29 65,16 48,16 Z M48,37 A11,11 0 1,0 48.01,37 Z" />
+    <!-- Sprinkles -->
+    <path android:strokeColor="#F48FB1" android:strokeWidth="2.5" android:strokeLineCap="round" android:pathData="M32,27 L36,30 M62,28 L66,25 M66,42 L70,45" />
+    <path android:strokeColor="#FFF176" android:strokeWidth="2.5" android:strokeLineCap="round" android:pathData="M44,23 L49,23 M26,39 L29,43 M56,34 L60,37" />
+    <path android:strokeColor="#81D4FA" android:strokeWidth="2.5" android:strokeLineCap="round" android:pathData="M53,24 L56,27 M34,34 L31,37" />
+</vector>

@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Stem -->
+    <path android:strokeColor="#3A6E2B" android:strokeWidth="3.5" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M22,76 L32,66" />
+    <!-- Leaf Blade -->
+    <path android:fillColor="#4E9639" android:pathData="M74,20 C44,20 26,38 28,66 C56,68 74,50 74,20 Z" />
+    <path android:fillColor="#63B04B" android:pathData="M74,20 C44,20 26,38 28,66 L74,20 Z" />
+    <!-- Veins -->
+    <path android:strokeColor="#325E24" android:strokeWidth="2" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M31,63 L66,28 M40,54 L39,42 M40,54 L52,55 M51,43 L50,32 M51,43 L62,44" />
+</vector>

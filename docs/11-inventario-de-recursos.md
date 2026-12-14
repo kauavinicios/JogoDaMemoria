@@ -10,24 +10,24 @@
 
 ## 2. Catálogo Inicial de Conjuntos de Cartas (Baralhos)
 
-| `deckId` | Nome | Descrição | Meta Mínima de Cartas | Status |
+| `deckId` | Nome | Descrição | Quantidade Atual | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| `animals` | Animais | Gatos, cachorros, aves e outros animais | 20 cartas distintas | Planejado (Etapa 2) |
-| `food` | Alimentos | Frutas, doces e alimentos variados | 20 cartas distintas | Planejado (Etapa 2) |
-| `nature` | Natureza | Flores, árvores, clima e elementos naturais | 20 cartas distintas | Planejado (Etapa 2) |
-| `objects` | Objetos | Objetos cotidianos e elementos variados | 20 cartas distintas | Planejado (Etapa 2) |
+| `animals` | Animais | Gatos, cachorros, aves e outros animais | 12 cartas distintas | Implementado (Etapa 2) |
+| `food` | Alimentos | Frutas, doces e alimentos | 12 cartas distintas | Implementado (Etapa 2) |
+| `nature` | Natureza | Flores, árvores, clima e elementos naturais | 12 cartas distintas | Implementado (Etapa 2) |
+| `objects` | Objetos | Objetos cotidianos e elementos variados | 12 cartas distintas | Implementado (Etapa 2) |
+
+> *Nota:* Os 4 baralhos atualmente atendem integralmente todas as dificuldades da v1.0 (`EASY` = 6 pares, `MEDIUM` = 8 pares, `HARD` = 12 pares). Expansão para 20+ cartas por conjunto está prevista para a versão `1.2.0`.
 
 ---
 
 ## 3. Registro de Recursos Visuais e Sonoros
 
-> Esta tabela será preenchida conforme os arquivos vetoriais (`res/drawable/`) e efeitos sonoros (`res/raw/`) forem adicionados a partir da Etapa 2 e Etapa 5.
-
 | Recurso | Tipo | Baralho / Módulo | Origem | Licença | Etapa |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | `ic_launcher_*` | Ícone do app | App (template inicial) | Android Studio Template | Apache 2.0 | Inicial |
-| *Vetores Tema Animais* | Vector Drawable | `animals` | Criação própria / Material / Open-source verificado | A registrar na Etapa 2 | Etapa 2 |
-| *Vetores Tema Alimentos* | Vector Drawable | `food` | Criação própria / Material / Open-source verificado | A registrar na Etapa 2 | Etapa 2 |
-| *Vetores Tema Natureza* | Vector Drawable | `nature` | Criação própria / Material / Open-source verificado | A registrar na Etapa 2 | Etapa 2 |
-| *Vetores Tema Objetos* | Vector Drawable | `objects` | Criação própria / Material / Open-source verificado | A registrar na Etapa 2 | Etapa 2 |
+| `card_animals_dog` ... `card_animals_frog` (12 vetores) | Vector Drawable (`res/drawable`) | `animals` | Vetorização própria baseada nas ilustrações aprovadas pelo autor | Uso próprio / Projeto | Etapa 2 |
+| `card_food_apple` ... `card_food_cheese` (12 vetores) | Vector Drawable (`res/drawable`) | `food` | Vetorização própria baseada nas ilustrações aprovadas pelo autor | Uso próprio / Projeto | Etapa 2 |
+| `card_nature_flower` ... `card_nature_mountain` (12 vetores) | Vector Drawable (`res/drawable`) | `nature` | Vetorização própria baseada nas ilustrações aprovadas pelo autor | Uso próprio / Projeto | Etapa 2 |
+| `card_objects_soccer_ball` ... `card_objects_bulb` (12 vetores) | Vector Drawable (`res/drawable`) | `objects` | Vetorização própria baseada nas ilustrações aprovadas pelo autor | Uso próprio / Projeto | Etapa 2 |
 | *Efeitos Sonoros (virar, acerto, erro, vitória)* | Áudio local | `core/util` | Criação própria / CC0 | A registrar na Etapa 5 | Etapa 5 |

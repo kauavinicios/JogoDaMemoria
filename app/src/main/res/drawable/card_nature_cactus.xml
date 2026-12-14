@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Left Arm -->
+    <path android:fillColor="#4E943A" android:pathData="M24,36 C20,36 18,39 18,44 L18,52 C18,57 22,60 28,60 L40,60 L40,51 L28,51 L28,44 C28,39 27,36 24,36 Z" />
+    <!-- Right Arm -->
+    <path android:fillColor="#4E943A" android:pathData="M72,28 C68,28 66,31 66,36 L66,46 L56,46 L56,55 L68,55 C74,55 77,52 77,46 L77,36 C77,31 75,28 72,28 Z" />
+    <!-- Main Stem -->
+    <path android:fillColor="#5CA846" android:pathData="M48,14 C40,14 37,20 37,28 L37,82 L59,82 L59,28 C59,20 56,14 48,14 Z" />
+    <!-- Ribs -->
+    <path android:strokeColor="#3B722A" android:strokeWidth="2" android:fillColor="#00000000" android:pathData="M44,20 L44,80 M52,20 L52,80" />
+    <!-- Flower -->
+    <path android:fillColor="#EC5B78" android:pathData="M48,10 A4,4 0 1,0 48.01,10 Z" />
+</vector>

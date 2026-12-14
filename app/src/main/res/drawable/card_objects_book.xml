@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Cover -->
+    <path android:fillColor="#744D36" android:pathData="M24,18 C24,15 27,14 30,14 L70,14 C72,14 74,16 74,18 L74,78 C74,80 72,82 70,82 L30,82 C27,82 24,80 24,77 Z" />
+    <!-- Spine -->
+    <path android:fillColor="#573826" android:pathData="M24,18 C24,15 27,14 30,14 L34,14 L34,82 L30,82 C27,82 24,80 24,77 Z" />
+    <!-- Pages edge -->
+    <path android:fillColor="#F3EFE6" android:pathData="M30,74 L70,74 L70,79 L30,79 C28,79 27,76.5 30,74 Z" />
+    <!-- Bookmark Ribbon -->
+    <path android:fillColor="#D9383A" android:pathData="M39,74 L46,74 L46,86 L42.5,82 L39,86 Z" />
+    <!-- Label -->
+    <path android:fillColor="#C69D7E" android:pathData="M42,26 L66,26 L66,34 L42,34 Z" />
+</vector>

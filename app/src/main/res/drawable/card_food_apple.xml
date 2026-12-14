@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Stem & Leaf -->
+    <path android:strokeColor="#6E4726" android:strokeWidth="3.5" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M48,28 C48,20 51,15 55,14" />
+    <path android:fillColor="#4E9F3D" android:pathData="M48,24 C40,15 30,17 31,26 C36,29 44,28 48,24 Z" />
+    <!-- Apple Body -->
+    <path android:fillColor="#D32F2F" android:pathData="M48,30 C38,24 22,28 20,46 C18,64 30,80 42,80 C45,80 46,78 48,78 C50,78 51,80 54,80 C66,80 78,64 76,46 C74,28 58,24 48,30 Z" />
+    <!-- Highlight -->
+    <path android:fillColor="#EF5350" android:pathData="M31,37 C26,41 25,51 28,57 C30,51 32,42 36,38 Z" />
+</vector>

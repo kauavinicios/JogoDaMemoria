@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Controller Body -->
+    <path android:fillColor="#2D323A" android:pathData="M28,30 L68,30 C76,30 82,38 82,52 L80,68 C78,74 71,74 67,69 L60,58 L36,58 L29,69 C25,74 18,74 16,68 L14,52 C14,38 20,30 28,30 Z" />
+    <!-- D-Pad -->
+    <path android:fillColor="#57606D" android:pathData="M28,38 L33,38 L33,43 L38,43 L38,48 L33,48 L33,53 L28,53 L28,48 L23,48 L23,43 L28,43 Z" />
+    <!-- Action Buttons -->
+    <path android:fillColor="#F5C836" android:pathData="M65,37 A2.8,2.8 0 1,0 65.01,37 Z" />
+    <path android:fillColor="#E53935" android:pathData="M71,43 A2.8,2.8 0 1,0 71.01,43 Z" />
+    <path android:fillColor="#1E88E5" android:pathData="M59,43 A2.8,2.8 0 1,0 59.01,43 Z" />
+    <path android:fillColor="#43A047" android:pathData="M65,49 A2.8,2.8 0 1,0 65.01,49 Z" />
+    <!-- Center / Sticks -->
+    <path android:fillColor="#1B1F24" android:pathData="M48,37 A3,3 0 1,0 48.01,37 Z M40,51 A4.5,4.5 0 1,0 40.01,51 Z M56,51 A4.5,4.5 0 1,0 56.01,51 Z" />
+</vector>

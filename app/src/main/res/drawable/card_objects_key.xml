@@ -1,0 +1,11 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Bow / Ring -->
+    <path android:fillColor="#B0B7BF" android:fillType="evenOdd" android:pathData="M64,16 A16,16 0 1,0 64.01,16 Z M64,26 A6,6 0 1,0 64.01,26 Z" />
+    <!-- Shaft & Teeth -->
+    <path android:fillColor="#9EA6AF" android:pathData="M56,36 L20,72 L26,78 L33,71 L39,77 L45,71 L39,65 L45,59 L50,64 L55,59 L50,54 L62,42 Z" />
+    <path android:fillColor="#CBD1D8" android:pathData="M64,18 A14,14 0 0,0 50,32 L54,36 L22,68 L24,70 L58,36 L64,18 Z" />
+</vector>

@@ -1,0 +1,18 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Ears / Feather Tufts -->
+    <path android:fillColor="#7A5236" android:pathData="M30,26 L24,14 L38,20 Z M66,26 L72,14 L58,20 Z" />
+    <!-- Body -->
+    <path android:fillColor="#8C5E3E" android:pathData="M48,18 C32,18 24,30 24,52 C24,70 33,78 48,78 C63,78 72,70 72,52 C72,30 64,18 48,18 Z" />
+    <!-- Belly -->
+    <path android:fillColor="#E9D6BD" android:pathData="M48,48 C37,48 32,57 34,71 C38,76 43,78 48,78 C53,78 58,76 62,71 C64,57 59,48 48,48 Z" />
+    <!-- Eye Discs -->
+    <path android:fillColor="#FAF6F0" android:pathData="M38,37 A10,10 0 1,0 38.01,37 Z M58,37 A10,10 0 1,0 58.01,37 Z" />
+    <path android:fillColor="#261C15" android:pathData="M38,37 A4.5,4.5 0 1,0 38.01,37 Z M58,37 A4.5,4.5 0 1,0 58.01,37 Z" />
+    <!-- Beak & Feet -->
+    <path android:fillColor="#E59A2B" android:pathData="M44,41 L52,41 L48,49 Z" />
+    <path android:strokeColor="#E59A2B" android:strokeWidth="3" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M40,78 L38,84 M40,78 L42,84 M56,78 L54,84 M56,78 L58,84" />
+</vector>

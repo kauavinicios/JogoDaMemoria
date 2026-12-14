@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp"
+    android:height="96dp"
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <!-- Cone -->
+    <path android:fillColor="#D4944E" android:pathData="M33,44 L63,44 L48,84 Z" />
+    <path android:strokeColor="#B57532" android:strokeWidth="1.8" android:fillColor="#00000000" android:pathData="M38,46 L54,66 M45,46 L57,60 M56,46 L42,66 M49,46 L39,60" />
+    <!-- Scoop -->
+    <path android:fillColor="#F493A9" android:pathData="M48,16 C36,16 28,25 28,36 C28,43 32,48 48,48 C64,48 68,43 68,36 C68,25 60,16 48,16 Z" />
+    <!-- Scoop Ruffles -->
+    <path android:fillColor="#EE7B95" android:pathData="M28,40 A6,5 0 1,0 39,40 A6,5 0 1,0 48,40 A6,5 0 1,0 57,40 A6,5 0 1,0 68,40 C68,46 58,48 48,48 C38,48 28,46 28,40 Z" />
+    <!-- Highlight -->
+    <path android:fillColor="#FBB8C7" android:pathData="M37,24 C34,27 33,31 35,34 C37,31 38,27 41,25 Z" />
+</vector>
