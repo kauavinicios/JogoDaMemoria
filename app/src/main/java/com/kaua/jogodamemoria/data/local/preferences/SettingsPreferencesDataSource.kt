@@ -2,6 +2,8 @@ package com.kaua.jogodamemoria.data.local.preferences
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -15,11 +17,12 @@ import kotlinx.coroutines.flow.map
 import java.io.IOException
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
-    name = "memory_game_settings"
+    name = "memory_game_settings",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
 
 class SettingsPreferencesDataSource(
-    private val context: Context
+    private val context: Context,
 ) {
     val userPreferences: Flow<UserPreferences> = context.settingsDataStore.data
         .catch { exception ->
@@ -35,41 +38,41 @@ class SettingsPreferencesDataSource(
                 soundEnabled = prefs[KEY_SOUND_ENABLED] ?: true,
                 hapticEnabled = prefs[KEY_HAPTIC_ENABLED] ?: true,
                 lastSelectedDeckId = prefs[KEY_LAST_DECK_ID] ?: "animals",
-                currentWinStreak = prefs[KEY_CURRENT_WIN_STREAK] ?: 0,
-                bestWinStreak = prefs[KEY_BEST_WIN_STREAK] ?: 0
+                currentWinStreak = (prefs[KEY_CURRENT_WIN_STREAK] ?: 0).coerceAtLeast(0),
+                bestWinStreak = (prefs[KEY_BEST_WIN_STREAK] ?: 0).coerceAtLeast(0),
             )
         }
 
     suspend fun setThemeMode(themeMode: ThemeMode) {
-        context.settingsDataStore.edit { prefs ->
+        safeEdit { prefs ->
             prefs[KEY_THEME_MODE] = themeMode.id
         }
     }
 
     suspend fun setSoundEnabled(enabled: Boolean) {
-        context.settingsDataStore.edit { prefs ->
+        safeEdit { prefs ->
             prefs[KEY_SOUND_ENABLED] = enabled
         }
     }
 
     suspend fun setHapticEnabled(enabled: Boolean) {
-        context.settingsDataStore.edit { prefs ->
+        safeEdit { prefs ->
             prefs[KEY_HAPTIC_ENABLED] = enabled
         }
     }
 
     suspend fun setLastSelectedDeckId(deckId: String) {
-        context.settingsDataStore.edit { prefs ->
+        safeEdit { prefs ->
             prefs[KEY_LAST_DECK_ID] = deckId
         }
     }
 
     suspend fun recordWinStreak(): Pair<Int, Int> {
-        var updatedCurrent = 0
-        var updatedBest = 0
-        context.settingsDataStore.edit { prefs ->
-            val current = (prefs[KEY_CURRENT_WIN_STREAK] ?: 0) + 1
-            val best = maxOf(prefs[KEY_BEST_WIN_STREAK] ?: 0, current)
+        var updatedCurrent = 1
+        var updatedBest = 1
+        safeEdit { prefs ->
+            val current = (prefs[KEY_CURRENT_WIN_STREAK] ?: 0).coerceAtLeast(0) + 1
+            val best = maxOf((prefs[KEY_BEST_WIN_STREAK] ?: 0).coerceAtLeast(0), current)
             prefs[KEY_CURRENT_WIN_STREAK] = current
             prefs[KEY_BEST_WIN_STREAK] = best
             updatedCurrent = current
@@ -79,15 +82,23 @@ class SettingsPreferencesDataSource(
     }
 
     suspend fun resetCurrentWinStreak() {
-        context.settingsDataStore.edit { prefs ->
+        safeEdit { prefs ->
             prefs[KEY_CURRENT_WIN_STREAK] = 0
         }
     }
 
     suspend fun clearStreakStats() {
-        context.settingsDataStore.edit { prefs ->
+        safeEdit { prefs ->
             prefs[KEY_CURRENT_WIN_STREAK] = 0
             prefs[KEY_BEST_WIN_STREAK] = 0
+        }
+    }
+
+    private suspend fun safeEdit(transform: (MutablePreferences) -> Unit) {
+        try {
+            context.settingsDataStore.edit(transform)
+        } catch (_: IOException) {
+            // Falha transitória de escrita em disco não deve derrubar a interação do usuário.
         }
     }
 

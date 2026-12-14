@@ -11,15 +11,21 @@ interface TimeProvider {
 }
 
 class AndroidTimeProvider(
-    private val context: Context
+    context: Context,
 ) : TimeProvider {
+    private val appContext = context.applicationContext
+
+    private val cachedBootCount: Int by lazy {
+        runCatching {
+            Settings.Global.getInt(appContext.contentResolver, Settings.Global.BOOT_COUNT, -1)
+        }.getOrDefault(-1)
+    }
+
     override fun elapsedRealtimeMs(): Long = SystemClock.elapsedRealtime()
 
     override fun wallClockMs(): Long = System.currentTimeMillis()
 
-    override fun bootCount(): Int = runCatching {
-        Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
-    }.getOrDefault(-1)
+    override fun bootCount(): Int = cachedBootCount
 }
 
 data class TimerSnapshot(

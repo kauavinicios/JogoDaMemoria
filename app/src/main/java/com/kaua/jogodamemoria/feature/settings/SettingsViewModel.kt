@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.kaua.jogodamemoria.MemoryGameApplication
 import com.kaua.jogodamemoria.data.local.preferences.ThemeMode
 import com.kaua.jogodamemoria.data.local.preferences.UserPreferences
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -17,7 +18,7 @@ import kotlinx.coroutines.launch
 data class SettingsUiState(
     val preferences: UserPreferences = UserPreferences(),
     val showClearHistoryConfirmation: Boolean = false,
-    val historyClearedFeedback: Boolean = false
+    val historyClearedFeedback: Boolean = false,
 )
 
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
@@ -32,33 +33,33 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     val uiState: StateFlow<SettingsUiState> = combine(
         settingsRepository?.userPreferences ?: flowOf(UserPreferences()),
         showClearConfirmation,
-        historyClearedFeedback
+        historyClearedFeedback,
     ) { prefs, confirmDialog, cleared ->
         SettingsUiState(
             preferences = prefs,
             showClearHistoryConfirmation = confirmDialog,
-            historyClearedFeedback = cleared
+            historyClearedFeedback = cleared,
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000L),
-        initialValue = SettingsUiState()
+        initialValue = SettingsUiState(),
     )
 
     fun setThemeMode(mode: ThemeMode) {
-        viewModelScope.launch {
+        launchSafely {
             settingsRepository?.setThemeMode(mode)
         }
     }
 
     fun setSoundEnabled(enabled: Boolean) {
-        viewModelScope.launch {
+        launchSafely {
             settingsRepository?.setSoundEnabled(enabled)
         }
     }
 
     fun setHapticEnabled(enabled: Boolean) {
-        viewModelScope.launch {
+        launchSafely {
             settingsRepository?.setHapticEnabled(enabled)
         }
     }
@@ -73,7 +74,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     fun confirmClearHistory() {
         showClearConfirmation.value = false
-        viewModelScope.launch {
+        launchSafely {
             gameRepository?.clearHistory()
             settingsRepository?.clearStreakStats()
             historyClearedFeedback.value = true
@@ -82,5 +83,17 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     fun consumeHistoryClearedFeedback() {
         historyClearedFeedback.value = false
+    }
+
+    private fun launchSafely(block: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Evita falha fatal em erros transitórios de disco/banco ao alterar preferências.
+            }
+        }
     }
 }
