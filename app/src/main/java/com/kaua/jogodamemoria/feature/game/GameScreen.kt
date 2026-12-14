@@ -22,6 +22,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -34,6 +35,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -42,6 +46,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kaua.jogodamemoria.core.util.TimeFormatter
 import com.kaua.jogodamemoria.domain.model.GameDifficulty
+import com.kaua.jogodamemoria.domain.model.GameMode
+import com.kaua.jogodamemoria.domain.model.GameOutcome
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -52,6 +58,8 @@ fun GameScreen(
         elapsedSeconds: Long,
         totalPairs: Int,
         accuracyPercent: Int,
+        gameModeId: String,
+        outcome: GameOutcome,
         unlockedAchievementIds: List<String>
     ) -> Unit,
     onAbandonGame: () -> Unit,
@@ -61,6 +69,7 @@ fun GameScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val board = uiState.board
     val lifecycleOwner = LocalLifecycleOwner.current
+    val hapticFeedback = LocalHapticFeedback.current
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -76,8 +85,20 @@ fun GameScreen(
         }
     }
 
-    LaunchedEffect(board.isCompleted, uiState.isPersistenceComplete, uiState.hasNavigatedToResult) {
-        if (board.isCompleted && uiState.isPersistenceComplete && !uiState.hasNavigatedToResult) {
+    LaunchedEffect(uiState.hapticSignal.id) {
+        if (uiState.hapticEnabled && uiState.hapticSignal.id > 0L) {
+            val type = if (uiState.hapticSignal.strong) {
+                HapticFeedbackType.LongPress
+            } else {
+                HapticFeedbackType.TextHandleMove
+            }
+            hapticFeedback.performHapticFeedback(type)
+        }
+    }
+
+    LaunchedEffect(board.outcome, uiState.isPersistenceComplete, uiState.hasNavigatedToResult) {
+        val outcome = board.outcome
+        if (outcome != null && uiState.isPersistenceComplete && !uiState.hasNavigatedToResult) {
             delay(450L)
             viewModel.markResultNavigated()
             onGameFinished(
@@ -85,6 +106,8 @@ fun GameScreen(
                 uiState.elapsedSeconds,
                 board.totalPairs,
                 board.accuracyPercent,
+                board.gameMode.id,
+                outcome,
                 uiState.newlyUnlockedAchievementIds
             )
         }
@@ -105,7 +128,7 @@ fun GameScreen(
                             style = MaterialTheme.typography.titleLarge
                         )
                         Text(
-                            text = "Dificuldade: ${GameDifficulty.formatLabel(board.difficulty, board.totalPairs)}",
+                            text = "${board.gameMode.displayName} • ${GameDifficulty.formatLabel(board.difficulty, board.totalPairs)}",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -144,7 +167,12 @@ fun GameScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             GameHudBar(
+                gameMode = board.gameMode,
                 elapsedSeconds = uiState.elapsedSeconds,
+                remainingSeconds = uiState.remainingSeconds,
+                timeLimitSeconds = uiState.timeLimitSeconds,
+                remainingLives = board.remainingLives,
+                maxErrors = board.maxErrors,
                 matchedPairs = board.matchedPairs,
                 totalPairs = board.totalPairs,
                 moves = board.moves,
@@ -192,7 +220,7 @@ fun GameScreen(
 
     if (uiState.isPaused) {
         PauseDialog(
-            elapsedSeconds = uiState.elapsedSeconds,
+            elapsedSeconds = uiState.remainingSeconds ?: uiState.elapsedSeconds,
             moves = board.moves,
             matchedPairs = board.matchedPairs,
             totalPairs = board.totalPairs,
@@ -249,12 +277,20 @@ fun GameScreen(
 
 @Composable
 private fun GameHudBar(
+    gameMode: GameMode,
     elapsedSeconds: Long,
+    remainingSeconds: Long?,
+    timeLimitSeconds: Long?,
+    remainingLives: Int?,
+    maxErrors: Int?,
     matchedPairs: Int,
     totalPairs: Int,
     moves: Int,
     accuracyPercent: Int
 ) {
+    val isTimeUrgent = remainingSeconds != null && remainingSeconds <= 10L
+    val isLivesLow = remainingLives != null && remainingLives <= 1
+
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surface,
@@ -262,23 +298,72 @@ private fun GameHudBar(
         shadowElevation = 1.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            HudMetric(label = "Tempo", value = TimeFormatter.formatSeconds(elapsedSeconds))
-            HudMetric(label = "Pares", value = "$matchedPairs/$totalPairs")
-            HudMetric(label = "Movimentos", value = moves.toString())
-            HudMetric(label = "Precisão", value = "$accuracyPercent%")
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                when (gameMode) {
+                    GameMode.TIMED -> {
+                        val displaySeconds = remainingSeconds ?: 0L
+                        HudMetric(
+                            label = "Restante",
+                            value = TimeFormatter.formatSeconds(displaySeconds),
+                            highlightError = isTimeUrgent
+                        )
+                    }
+                    GameMode.CHALLENGE_PRECISION -> {
+                        HudMetric(
+                            label = "Vidas",
+                            value = "${remainingLives ?: 0}/${maxErrors ?: 0}",
+                            highlightError = isLivesLow
+                        )
+                    }
+                    GameMode.CLASSIC -> {
+                        HudMetric(
+                            label = "Tempo",
+                            value = TimeFormatter.formatSeconds(elapsedSeconds)
+                        )
+                    }
+                }
+                HudMetric(label = "Pares", value = "$matchedPairs/$totalPairs")
+                HudMetric(label = "Movimentos", value = moves.toString())
+                HudMetric(label = "Precisão", value = "$accuracyPercent%")
+            }
+
+            if (gameMode == GameMode.TIMED && remainingSeconds != null && timeLimitSeconds != null && timeLimitSeconds > 0L) {
+                val fraction = (remainingSeconds.toFloat() / timeLimitSeconds.toFloat()).coerceIn(0f, 1f)
+                LinearProgressIndicator(
+                    progress = { fraction },
+                    color = if (isTimeUrgent) {
+                        MaterialTheme.colorScheme.error
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(5.dp)
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun HudMetric(label: String, value: String) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+private fun HudMetric(
+    label: String,
+    value: String,
+    highlightError: Boolean = false
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.semantics(mergeDescendants = true) {}
+    ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
@@ -287,7 +372,11 @@ private fun HudMetric(label: String, value: String) {
         Text(
             text = value,
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurface
+            color = if (highlightError) {
+                MaterialTheme.colorScheme.error
+            } else {
+                MaterialTheme.colorScheme.onSurface
+            }
         )
     }
 }

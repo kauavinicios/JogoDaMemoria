@@ -2,6 +2,8 @@ package com.kaua.jogodamemoria.domain.game
 
 import com.kaua.jogodamemoria.data.repository.LocalDeckRepository
 import com.kaua.jogodamemoria.domain.model.GameDifficulty
+import com.kaua.jogodamemoria.domain.model.GameMode
+import com.kaua.jogodamemoria.domain.model.GameOutcome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -70,6 +72,7 @@ class GameEngineTest {
         }
 
         assertTrue(state.isCompleted)
+        assertEquals(GameOutcome.VICTORY, state.outcome)
         assertEquals(GameDifficulty.EASY.totalPairs, state.matchedPairs)
         assertEquals(GameDifficulty.EASY.totalPairs, state.moves)
         assertEquals(100.0, state.accuracy, 0.01)
@@ -92,6 +95,7 @@ class GameEngineTest {
         state = (mismatch as FlipOutcome.Mismatch).state
 
         assertTrue(state.isAwaitingMismatchReset)
+        assertFalse(mismatch.isErrorLimitReached)
         assertEquals(1, state.moves)
         assertEquals(0, state.matchedPairs)
 
@@ -102,5 +106,58 @@ class GameEngineTest {
         assertFalse(state.isAwaitingMismatchReset)
         assertFalse(state.cards.first { it.uniqueId == cardA.uniqueId }.isFaceUp)
         assertFalse(state.cards.first { it.uniqueId == cardB.uniqueId }.isFaceUp)
+    }
+
+    @Test
+    fun `precision challenge mode ends with ERROR_LIMIT when lives reach zero`() {
+        val engine = GameEngine(Random(15))
+        val deck = repository.getDeckById("animals")!!
+        var state = engine.createNewGame(
+            deck = deck,
+            difficulty = GameDifficulty.EASY,
+            gameMode = GameMode.CHALLENGE_PRECISION
+        )
+
+        val maxErrors = GameMode.maxErrorsForPairs(GameDifficulty.EASY.totalPairs)
+        assertEquals(maxErrors, state.maxErrors)
+        assertEquals(maxErrors, state.remainingLives)
+
+        val distinctDefs = state.cards.groupBy { it.definitionId }.values.toList()
+        repeat(maxErrors) { attempt ->
+            val cardA = distinctDefs[attempt][0]
+            val cardB = distinctDefs[attempt + 1][0]
+            state = (engine.flipCard(state, cardA.uniqueId) as FlipOutcome.FirstCardRevealed).state
+            val mismatch = engine.flipCard(state, cardB.uniqueId) as FlipOutcome.Mismatch
+            state = mismatch.state
+            if (attempt < maxErrors - 1) {
+                assertFalse(mismatch.isErrorLimitReached)
+                state = engine.hideMismatchedCards(state)
+            } else {
+                assertTrue(mismatch.isErrorLimitReached)
+            }
+        }
+
+        assertEquals(0, state.remainingLives)
+        assertEquals(GameOutcome.ERROR_LIMIT, state.outcome)
+        assertTrue(state.isEnded)
+        assertFalse(state.isCompleted)
+    }
+
+    @Test
+    fun `timed mode marks TIME_UP and locks further flips`() {
+        val engine = GameEngine(Random(21))
+        val deck = repository.getDeckById("food")!!
+        val initial = engine.createNewGame(
+            deck = deck,
+            difficulty = GameDifficulty.MEDIUM,
+            gameMode = GameMode.TIMED
+        )
+
+        assertEquals(60L, GameMode.timeLimitSecondsForPairs(GameDifficulty.MEDIUM.totalPairs))
+        val expired = engine.markTimeExpired(initial)
+
+        assertEquals(GameOutcome.TIME_UP, expired.outcome)
+        assertTrue(expired.isEnded)
+        assertTrue(engine.flipCard(expired, expired.cards.first().uniqueId) is FlipOutcome.Ignored)
     }
 }

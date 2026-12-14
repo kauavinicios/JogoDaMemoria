@@ -2,7 +2,9 @@ package com.kaua.jogodamemoria.feature.game
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -47,6 +49,18 @@ fun MemoryCardItem(
         animationSpec = tween(durationMillis = 320, easing = FastOutSlowInEasing),
         label = "cardRotation"
     )
+    val scale by animateFloatAsState(
+        targetValue = when {
+            card.isMatched && !isBoardObscured -> 0.96f
+            showFront -> 1.03f
+            else -> 1f
+        },
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "cardScale"
+    )
     val density = LocalDensity.current.density
     val isFrontVisible = rotation > 90f
 
@@ -71,9 +85,9 @@ fun MemoryCardItem(
 
     val accessibilityText = when {
         isBoardObscured -> "Carta oculta durante a pausa, posição $positionNumber"
-        card.isMatched -> "Par encontrado: ${card.name}"
-        card.isRevealed -> "Carta revelada: ${card.name}"
-        else -> "Carta fechada, posição $positionNumber"
+        card.isMatched -> "Par encontrado: ${card.name}, posição $positionNumber"
+        card.isRevealed -> "Carta revelada: ${card.name}, posição $positionNumber"
+        else -> "Carta fechada, posição $positionNumber. Toque para virar."
     }
 
     Surface(
@@ -84,6 +98,8 @@ fun MemoryCardItem(
         modifier = modifier
             .graphicsLayer {
                 rotationY = rotation
+                scaleX = scale
+                scaleY = scale
                 cameraDistance = 12f * density
             }
             .semantics { contentDescription = accessibilityText }

@@ -9,6 +9,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.kaua.jogodamemoria.domain.model.GameDifficulty
+import com.kaua.jogodamemoria.domain.model.GameMode
+import com.kaua.jogodamemoria.domain.model.GameOutcome
 import com.kaua.jogodamemoria.feature.achievements.AchievementsScreen
 import com.kaua.jogodamemoria.feature.deck.DeckSelectionScreen
 import com.kaua.jogodamemoria.feature.game.DifficultyScreen
@@ -52,9 +54,9 @@ fun MemoryGameNavHost(
 
         composable(route = AppRoute.Difficulty.route) {
             DifficultyScreen(
-                onSelectDifficulty = { difficultyId, totalPairs ->
+                onSelectDifficulty = { difficultyId, totalPairs, gameModeId ->
                     navController.navigate(
-                        AppRoute.DeckSelection.createRoute(difficultyId, totalPairs)
+                        AppRoute.DeckSelection.createRoute(difficultyId, totalPairs, gameModeId)
                     )
                 },
                 onNavigateBack = {
@@ -71,6 +73,9 @@ fun MemoryGameNavHost(
                 },
                 navArgument(AppRoute.DeckSelection.ARG_TOTAL_PAIRS) {
                     type = NavType.IntType
+                },
+                navArgument(AppRoute.DeckSelection.ARG_GAME_MODE_ID) {
+                    type = NavType.StringType
                 }
             )
         ) { backStackEntry ->
@@ -79,13 +84,16 @@ fun MemoryGameNavHost(
             val difficulty = GameDifficulty.fromId(difficultyId)
             val totalPairs = args?.getInt(AppRoute.DeckSelection.ARG_TOTAL_PAIRS)
                 ?: difficulty.totalPairs
+            val gameModeId = args?.getString(AppRoute.DeckSelection.ARG_GAME_MODE_ID)
+                ?: GameMode.CLASSIC.id
 
             DeckSelectionScreen(
                 difficultyId = difficultyId,
                 totalPairs = totalPairs,
+                gameModeId = gameModeId,
                 onSelectDeck = { deckId ->
                     navController.navigate(
-                        AppRoute.Game.createRoute(difficultyId, deckId, totalPairs)
+                        AppRoute.Game.createRoute(difficultyId, deckId, totalPairs, gameModeId)
                     )
                 },
                 onNavigateBack = {
@@ -99,7 +107,8 @@ fun MemoryGameNavHost(
             arguments = listOf(
                 navArgument(AppRoute.Game.ARG_DIFFICULTY_ID) { type = NavType.StringType },
                 navArgument(AppRoute.Game.ARG_DECK_ID) { type = NavType.StringType },
-                navArgument(AppRoute.Game.ARG_TOTAL_PAIRS) { type = NavType.IntType }
+                navArgument(AppRoute.Game.ARG_TOTAL_PAIRS) { type = NavType.IntType },
+                navArgument(AppRoute.Game.ARG_GAME_MODE_ID) { type = NavType.StringType }
             )
         ) { backStackEntry ->
             val args = backStackEntry.arguments
@@ -107,7 +116,7 @@ fun MemoryGameNavHost(
             val deckId = args?.getString(AppRoute.Game.ARG_DECK_ID).orEmpty()
 
             GameScreen(
-                onGameFinished = { moves, elapsedSeconds, totalPairs, accuracyPercent, unlockedIds ->
+                onGameFinished = { moves, elapsedSeconds, totalPairs, accuracyPercent, gameModeId, outcome, unlockedIds ->
                     navController.navigate(
                         AppRoute.Result.createRoute(
                             difficultyId = difficultyId,
@@ -116,6 +125,8 @@ fun MemoryGameNavHost(
                             elapsedSeconds = elapsedSeconds,
                             totalPairs = totalPairs,
                             accuracyPercent = accuracyPercent,
+                            gameModeId = gameModeId,
+                            outcome = outcome,
                             unlockedAchievementIds = unlockedIds
                         )
                     ) {
@@ -137,6 +148,14 @@ fun MemoryGameNavHost(
                 navArgument(AppRoute.Result.ARG_ELAPSED_SECONDS) { type = NavType.LongType },
                 navArgument(AppRoute.Result.ARG_TOTAL_PAIRS) { type = NavType.IntType },
                 navArgument(AppRoute.Result.ARG_ACCURACY_PERCENT) { type = NavType.IntType },
+                navArgument(AppRoute.Result.ARG_GAME_MODE_ID) {
+                    type = NavType.StringType
+                    defaultValue = GameMode.CLASSIC.id
+                },
+                navArgument(AppRoute.Result.ARG_OUTCOME) {
+                    type = NavType.StringType
+                    defaultValue = GameOutcome.VICTORY.name
+                },
                 navArgument(AppRoute.Result.ARG_UNLOCKED) {
                     type = NavType.StringType
                     defaultValue = ""
@@ -150,6 +169,9 @@ fun MemoryGameNavHost(
             val elapsedSeconds = args?.getLong(AppRoute.Result.ARG_ELAPSED_SECONDS) ?: 0L
             val totalPairs = args?.getInt(AppRoute.Result.ARG_TOTAL_PAIRS) ?: 0
             val accuracyPercent = args?.getInt(AppRoute.Result.ARG_ACCURACY_PERCENT) ?: 0
+            val gameModeId = args?.getString(AppRoute.Result.ARG_GAME_MODE_ID) ?: GameMode.CLASSIC.id
+            val outcomeName = args?.getString(AppRoute.Result.ARG_OUTCOME) ?: GameOutcome.VICTORY.name
+            val outcome = runCatching { GameOutcome.valueOf(outcomeName) }.getOrDefault(GameOutcome.VICTORY)
             val unlockedIds = args?.getString(AppRoute.Result.ARG_UNLOCKED)
                 .orEmpty()
                 .split(",")
@@ -162,10 +184,12 @@ fun MemoryGameNavHost(
                 elapsedSeconds = elapsedSeconds,
                 totalPairs = totalPairs,
                 accuracyPercent = accuracyPercent,
+                gameModeId = gameModeId,
+                outcome = outcome,
                 unlockedAchievementIds = unlockedIds,
                 onPlayAgain = {
                     navController.navigate(
-                        AppRoute.Game.createRoute(difficultyId, deckId, totalPairs)
+                        AppRoute.Game.createRoute(difficultyId, deckId, totalPairs, gameModeId)
                     ) {
                         popUpTo(AppRoute.Result.route) { inclusive = true }
                     }

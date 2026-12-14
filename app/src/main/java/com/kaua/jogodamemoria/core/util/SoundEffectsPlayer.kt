@@ -51,6 +51,16 @@ class SoundEffectsPlayer {
         )
     }
 
+    fun playDefeat() {
+        playSequence(
+            listOf(
+                ToneStep(frequencyHz = 392.0, durationMs = 110, volume = 0.25),
+                ToneStep(frequencyHz = 311.13, durationMs = 110, volume = 0.25),
+                ToneStep(frequencyHz = 246.94, durationMs = 200, volume = 0.26)
+            )
+        )
+    }
+
     fun release() {
         scope.cancel()
     }

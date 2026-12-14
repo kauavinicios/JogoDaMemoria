@@ -57,6 +57,12 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun setHapticEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository?.setHapticEnabled(enabled)
+        }
+    }
+
     fun requestClearHistory() {
         showClearConfirmation.value = true
     }

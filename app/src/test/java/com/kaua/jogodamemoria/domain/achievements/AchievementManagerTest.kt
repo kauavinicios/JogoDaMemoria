@@ -1,6 +1,7 @@
 package com.kaua.jogodamemoria.domain.achievements
 
 import com.kaua.jogodamemoria.domain.model.GameDifficulty
+import com.kaua.jogodamemoria.domain.model.GameMode
 import com.kaua.jogodamemoria.domain.model.GameResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -25,7 +26,7 @@ class AchievementManagerTest {
     }
 
     @Test
-    fun `unlocks expected achievements across precision, speed, custom and theme exploration`() {
+    fun `unlocks expected achievements across precision, speed, custom, modes and theme exploration`() {
         val results = listOf(
             GameResult(
                 id = 1L,
@@ -37,7 +38,8 @@ class AchievementManagerTest {
                 totalPairs = 6,
                 matchedPairs = 6,
                 accuracy = 100.0,
-                completedAt = 1000L
+                completedAt = 1000L,
+                gameMode = GameMode.CHALLENGE_PRECISION.id
             ),
             GameResult(
                 id = 2L,
@@ -49,7 +51,8 @@ class AchievementManagerTest {
                 totalPairs = 8,
                 matchedPairs = 8,
                 accuracy = 80.0,
-                completedAt = 2000L
+                completedAt = 2000L,
+                gameMode = GameMode.TIMED.id
             ),
             GameResult(
                 id = 3L,
@@ -99,6 +102,8 @@ class AchievementManagerTest {
         assertTrue("custom_explorer" in newlyUnlockedIds)
         assertTrue("theme_explorer" in newlyUnlockedIds)
         assertTrue("mega_board" in newlyUnlockedIds)
+        assertTrue("time_master" in newlyUnlockedIds)
+        assertTrue("precision_master" in newlyUnlockedIds)
 
         assertFalse("veteran_5" in unlockedIds)
         assertFalse("streak_5" in unlockedIds)

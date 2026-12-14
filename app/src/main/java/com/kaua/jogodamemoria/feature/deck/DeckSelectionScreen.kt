@@ -47,6 +47,7 @@ import com.kaua.jogodamemoria.core.theme.JogoDaMemoriaTheme
 import com.kaua.jogodamemoria.data.repository.LocalDeckRepository
 import com.kaua.jogodamemoria.domain.model.CardDeck
 import com.kaua.jogodamemoria.domain.model.GameDifficulty
+import com.kaua.jogodamemoria.domain.model.GameMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -55,6 +56,7 @@ import kotlinx.coroutines.launch
 fun DeckSelectionScreen(
     difficultyId: String,
     totalPairs: Int,
+    gameModeId: String,
     onSelectDeck: (String) -> Unit,
     onNavigateBack: () -> Unit,
     modifier: Modifier = Modifier
@@ -62,6 +64,7 @@ fun DeckSelectionScreen(
     val context = LocalContext.current
     val appContainer = (context.applicationContext as? MemoryGameApplication)?.appContainer
     val difficulty = remember(difficultyId) { GameDifficulty.fromId(difficultyId) }
+    val gameMode = remember(gameModeId) { GameMode.fromId(gameModeId) }
     val resolvedPairs = remember(difficulty, totalPairs) {
         GameDifficulty.sanitizePairs(difficulty, totalPairs)
     }
@@ -111,7 +114,7 @@ fun DeckSelectionScreen(
                     color = MaterialTheme.colorScheme.primaryContainer
                 ) {
                     Text(
-                        text = "Dificuldade: ${GameDifficulty.formatLabel(difficulty, resolvedPairs)}",
+                        text = "${gameMode.displayName} • ${GameDifficulty.formatLabel(difficulty, resolvedPairs)}",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
@@ -259,6 +262,7 @@ private fun DeckSelectionScreenPreview() {
         DeckSelectionScreen(
             difficultyId = "MEDIUM",
             totalPairs = 8,
+            gameModeId = GameMode.TIMED.id,
             onSelectDeck = {},
             onNavigateBack = {}
         )

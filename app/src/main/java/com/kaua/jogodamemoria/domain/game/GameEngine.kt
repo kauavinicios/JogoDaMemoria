@@ -3,6 +3,8 @@ package com.kaua.jogodamemoria.domain.game
 import com.kaua.jogodamemoria.domain.model.BoardCard
 import com.kaua.jogodamemoria.domain.model.CardDeck
 import com.kaua.jogodamemoria.domain.model.GameDifficulty
+import com.kaua.jogodamemoria.domain.model.GameMode
+import com.kaua.jogodamemoria.domain.model.GameOutcome
 import kotlin.random.Random
 
 data class GameBoardState(
@@ -12,24 +14,34 @@ data class GameBoardState(
     val cards: List<BoardCard>,
     val selectedCardIds: List<Int> = emptyList(),
     val moves: Int = 0,
+    val mistakes: Int = 0,
     val matchedPairs: Int = 0,
     val totalPairs: Int,
     val columns: Int = difficulty.columns,
+    val gameMode: GameMode = GameMode.CLASSIC,
+    val maxErrors: Int? = null,
     val isAwaitingMismatchReset: Boolean = false,
-    val isCompleted: Boolean = false
+    val isCompleted: Boolean = false,
+    val outcome: GameOutcome? = null
 ) {
     val accuracy: Double
         get() = GameRules.calculateAccuracy(totalPairs, moves)
 
     val accuracyPercent: Int
         get() = accuracy.toInt()
+
+    val remainingLives: Int?
+        get() = maxErrors?.let { (it - mistakes).coerceAtLeast(0) }
+
+    val isEnded: Boolean
+        get() = isCompleted || outcome != null
 }
 
 sealed interface FlipOutcome {
     data object Ignored : FlipOutcome
     data class FirstCardRevealed(val state: GameBoardState) : FlipOutcome
     data class MatchFound(val state: GameBoardState, val isGameCompleted: Boolean) : FlipOutcome
-    data class Mismatch(val state: GameBoardState) : FlipOutcome
+    data class Mismatch(val state: GameBoardState, val isErrorLimitReached: Boolean) : FlipOutcome
 }
 
 class GameEngine(
@@ -39,7 +51,8 @@ class GameEngine(
     fun createNewGame(
         deck: CardDeck,
         difficulty: GameDifficulty,
-        customPairs: Int? = null
+        customPairs: Int? = null,
+        gameMode: GameMode = GameMode.CLASSIC
     ): GameBoardState {
         val resolvedPairs = GameDifficulty.sanitizePairs(difficulty, customPairs)
         val columns = GameDifficulty.columnsForPairs(difficulty, resolvedPairs)
@@ -68,13 +81,21 @@ class GameEngine(
             }
             .shuffled(random)
 
+        val maxErrors = if (gameMode == GameMode.CHALLENGE_PRECISION) {
+            GameMode.maxErrorsForPairs(resolvedPairs)
+        } else {
+            null
+        }
+
         return GameBoardState(
             difficulty = difficulty,
             deckId = deck.id,
             deckName = deck.name,
             cards = boardCards,
             totalPairs = resolvedPairs,
-            columns = columns
+            columns = columns,
+            gameMode = gameMode,
+            maxErrors = maxErrors
         )
     }
 
@@ -86,7 +107,7 @@ class GameEngine(
                 card = targetCard,
                 selectedCount = state.selectedCardIds.size,
                 isAwaitingMismatchReset = state.isAwaitingMismatchReset,
-                isCompleted = state.isCompleted
+                isCompleted = state.isEnded
             )
         ) {
             return FlipOutcome.Ignored
@@ -127,18 +148,24 @@ class GameEngine(
                     moves = newMoves,
                     matchedPairs = newMatchedPairs,
                     isAwaitingMismatchReset = false,
-                    isCompleted = completed
+                    isCompleted = completed,
+                    outcome = if (completed) GameOutcome.VICTORY else null
                 ),
                 isGameCompleted = completed
             )
         } else {
+            val newMistakes = state.mistakes + 1
+            val errorLimitReached = state.maxErrors != null && newMistakes >= state.maxErrors
             FlipOutcome.Mismatch(
                 state = state.copy(
                     cards = updatedCards,
                     selectedCardIds = updatedSelection,
                     moves = newMoves,
-                    isAwaitingMismatchReset = true
-                )
+                    mistakes = newMistakes,
+                    isAwaitingMismatchReset = !errorLimitReached,
+                    outcome = if (errorLimitReached) GameOutcome.ERROR_LIMIT else null
+                ),
+                isErrorLimitReached = errorLimitReached
             )
         }
     }
@@ -157,6 +184,14 @@ class GameEngine(
             cards = updatedCards,
             selectedCardIds = emptyList(),
             isAwaitingMismatchReset = false
+        )
+    }
+
+    fun markTimeExpired(state: GameBoardState): GameBoardState {
+        if (state.isEnded) return state
+        return state.copy(
+            isAwaitingMismatchReset = false,
+            outcome = GameOutcome.TIME_UP
         )
     }
 }

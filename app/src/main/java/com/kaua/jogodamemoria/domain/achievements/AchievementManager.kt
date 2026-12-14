@@ -1,6 +1,7 @@
 package com.kaua.jogodamemoria.domain.achievements
 
 import com.kaua.jogodamemoria.domain.model.GameDifficulty
+import com.kaua.jogodamemoria.domain.model.GameMode
 import com.kaua.jogodamemoria.domain.model.GameResult
 import com.kaua.jogodamemoria.domain.statistics.StatisticsCalculator
 
@@ -92,6 +93,20 @@ object AchievementManager {
             description = "Vença uma partida personalizada com 16 ou mais pares.",
             category = AchievementCategory.EXPLORATION,
             targetProgress = 1
+        ),
+        AchievementDefinition(
+            id = "time_master",
+            title = "Corredor do Tempo",
+            description = "Vença uma partida no modo Contra o Tempo.",
+            category = AchievementCategory.EXPLORATION,
+            targetProgress = 1
+        ),
+        AchievementDefinition(
+            id = "precision_master",
+            title = "Mestre da Precisão",
+            description = "Vença uma partida no modo Desafio de Precisão.",
+            category = AchievementCategory.PRECISION,
+            targetProgress = 1
         )
     )
 
@@ -171,6 +186,8 @@ object AchievementManager {
         "custom_explorer" -> if (validResults.any { it.difficulty == GameDifficulty.CUSTOM }) 1 else 0
         "theme_explorer" -> distinctExplorerDeckCount
         "mega_board" -> if (validResults.any { it.difficulty == GameDifficulty.CUSTOM && it.totalPairs >= 16 }) 1 else 0
+        "time_master" -> if (validResults.any { it.gameMode == GameMode.TIMED.id }) 1 else 0
+        "precision_master" -> if (validResults.any { it.gameMode == GameMode.CHALLENGE_PRECISION.id }) 1 else 0
         else -> 0
     }
 }

@@ -33,6 +33,7 @@ class SettingsPreferencesDataSource(
             UserPreferences(
                 themeMode = ThemeMode.fromId(prefs[KEY_THEME_MODE]),
                 soundEnabled = prefs[KEY_SOUND_ENABLED] ?: true,
+                hapticEnabled = prefs[KEY_HAPTIC_ENABLED] ?: true,
                 lastSelectedDeckId = prefs[KEY_LAST_DECK_ID] ?: "animals",
                 currentWinStreak = prefs[KEY_CURRENT_WIN_STREAK] ?: 0,
                 bestWinStreak = prefs[KEY_BEST_WIN_STREAK] ?: 0
@@ -48,6 +49,12 @@ class SettingsPreferencesDataSource(
     suspend fun setSoundEnabled(enabled: Boolean) {
         context.settingsDataStore.edit { prefs ->
             prefs[KEY_SOUND_ENABLED] = enabled
+        }
+    }
+
+    suspend fun setHapticEnabled(enabled: Boolean) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[KEY_HAPTIC_ENABLED] = enabled
         }
     }
 
@@ -87,6 +94,7 @@ class SettingsPreferencesDataSource(
     private companion object {
         val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
         val KEY_SOUND_ENABLED = booleanPreferencesKey("sound_enabled")
+        val KEY_HAPTIC_ENABLED = booleanPreferencesKey("haptic_enabled")
         val KEY_LAST_DECK_ID = stringPreferencesKey("last_selected_deck_id")
         val KEY_CURRENT_WIN_STREAK = intPreferencesKey("current_win_streak")
         val KEY_BEST_WIN_STREAK = intPreferencesKey("best_win_streak")

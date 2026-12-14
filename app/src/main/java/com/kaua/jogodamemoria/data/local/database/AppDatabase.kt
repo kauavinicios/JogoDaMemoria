@@ -10,10 +10,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
 @Database(
     entities = [
         GameResultEntity::class,
-        UnlockedAchievementEntity::class
+        UnlockedAchievementEntity::class,
     ],
     version = 2,
-    exportSchema = false
+    exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
 

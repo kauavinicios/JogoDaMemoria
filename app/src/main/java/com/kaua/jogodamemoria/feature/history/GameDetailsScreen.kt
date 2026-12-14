@@ -98,7 +98,10 @@ fun GameDetailsScreen(
                                 item.totalPairs
                             )
                         )
-                        DetailRow("Modo", if (item.gameMode == GameResult.MODE_CLASSIC) "Clássico" else item.gameMode)
+                        DetailRow(
+                            "Modo",
+                            com.kaua.jogodamemoria.domain.model.GameMode.fromId(item.gameMode).displayName
+                        )
                         DetailRow("Concluída em", TimeFormatter.formatDateTime(item.completedAt))
                         HorizontalDivider()
                         DetailRow("Tempo decorrido", TimeFormatter.formatSeconds(item.elapsedTimeSeconds))

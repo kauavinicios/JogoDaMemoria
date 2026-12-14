@@ -14,6 +14,7 @@ enum class ThemeMode(val id: String, val label: String) {
 data class UserPreferences(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val soundEnabled: Boolean = true,
+    val hapticEnabled: Boolean = true,
     val lastSelectedDeckId: String = "animals",
     val currentWinStreak: Int = 0,
     val bestWinStreak: Int = 0

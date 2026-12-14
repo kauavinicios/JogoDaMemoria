@@ -9,6 +9,7 @@ interface SettingsRepository {
     val userPreferences: Flow<UserPreferences>
     suspend fun setThemeMode(themeMode: ThemeMode)
     suspend fun setSoundEnabled(enabled: Boolean)
+    suspend fun setHapticEnabled(enabled: Boolean)
     suspend fun setLastSelectedDeckId(deckId: String)
     suspend fun recordWinStreak(): Pair<Int, Int>
     suspend fun resetCurrentWinStreak()
@@ -27,6 +28,10 @@ class DataStoreSettingsRepository(
 
     override suspend fun setSoundEnabled(enabled: Boolean) {
         dataSource.setSoundEnabled(enabled)
+    }
+
+    override suspend fun setHapticEnabled(enabled: Boolean) {
+        dataSource.setHapticEnabled(enabled)
     }
 
     override suspend fun setLastSelectedDeckId(deckId: String) {

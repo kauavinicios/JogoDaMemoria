@@ -1,12 +1,12 @@
-# Add project specific R8 rules here.
-# AGP will combine all keep rule files in src/main/keepRules to pass to R8
-#
-# For more details, see
-#   https://d.android.com/r/tools/r8/keep-rules
+# Regras específicas de R8 para o projeto Jogo da Memória.
+# Otimização completa (Full Mode) habilitada no buildTypes.release.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Oculta nomes de arquivos locais em stack traces de release mantendo número de linha para depuração.
+-renamesourcefileattribute SourceFile
+-keepattributes SourceFile,LineNumberTable
+
+# Garante preservação explícita dos métodos de lookup do enum usado em rotas de navegação.
+-keepclassmembers enum com.kaua.jogodamemoria.domain.model.GameOutcome {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}

@@ -20,6 +20,7 @@ import com.kaua.jogodamemoria.domain.game.GameEngine
 import com.kaua.jogodamemoria.domain.game.GameTimer
 import com.kaua.jogodamemoria.domain.model.CardDeck
 import com.kaua.jogodamemoria.domain.model.GameDifficulty
+import com.kaua.jogodamemoria.domain.model.GameMode
 import com.kaua.jogodamemoria.domain.model.GameResult
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -31,16 +32,27 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.UUID
 
+data class HapticSignal(
+    val id: Long = 0L,
+    val strong: Boolean = false
+)
+
 data class GameUiState(
     val board: GameBoardState,
     val elapsedSeconds: Long = 0L,
+    val timeLimitSeconds: Long? = null,
     val isPaused: Boolean = false,
+    val hapticEnabled: Boolean = true,
+    val hapticSignal: HapticSignal = HapticSignal(),
     val showRestartConfirmation: Boolean = false,
     val showAbandonConfirmation: Boolean = false,
     val isPersistenceComplete: Boolean = false,
     val newlyUnlockedAchievementIds: List<String> = emptyList(),
     val hasNavigatedToResult: Boolean = false
-)
+) {
+    val remainingSeconds: Long?
+        get() = timeLimitSeconds?.let { (it - elapsedSeconds).coerceAtLeast(0L) }
+}
 
 class GameViewModel(
     application: Application,
@@ -66,6 +78,14 @@ class GameViewModel(
         difficulty = difficulty,
         requestedPairs = savedStateHandle.get<Int>(AppRoute.Game.ARG_TOTAL_PAIRS)
     )
+    private val gameMode: GameMode = GameMode.fromId(
+        savedStateHandle.get<String>(AppRoute.Game.ARG_GAME_MODE_ID)
+    )
+    private val timeLimitSeconds: Long? = if (gameMode == GameMode.TIMED) {
+        GameMode.timeLimitSecondsForPairs(requestedPairs)
+    } else {
+        null
+    }
     private val deck: CardDeck = deckRepository.getDeckById(
         savedStateHandle.get<String>(AppRoute.Game.ARG_DECK_ID).orEmpty()
     ) ?: deckRepository.getDefaultDeck()
@@ -75,14 +95,17 @@ class GameViewModel(
     private var tickerJob: Job? = null
     private var isInForeground: Boolean = true
     private var hasSavedResult: Boolean = false
+    private var hapticCounter: Long = 0L
 
     private val _uiState = MutableStateFlow(
         GameUiState(
             board = gameEngine.createNewGame(
                 deck = deck,
                 difficulty = difficulty,
-                customPairs = requestedPairs
-            )
+                customPairs = requestedPairs,
+                gameMode = gameMode
+            ),
+            timeLimitSeconds = timeLimitSeconds
         )
     )
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
@@ -94,6 +117,7 @@ class GameViewModel(
             viewModelScope.launch {
                 repo.userPreferences.collect { prefs ->
                     soundEffectsPlayer.isEnabled = prefs.soundEnabled
+                    _uiState.update { it.copy(hapticEnabled = prefs.hapticEnabled) }
                 }
             }
         }
@@ -102,15 +126,20 @@ class GameViewModel(
     fun onForegroundChanged(inForeground: Boolean) {
         isInForeground = inForeground
         if (inForeground) {
-            if (!_uiState.value.board.isCompleted) {
+            if (!_uiState.value.board.isEnded) {
                 gameTimer.reconcile(currentSessionId)
-                _uiState.update {
-                    it.copy(
-                        elapsedSeconds = gameTimer.currentElapsedSeconds(),
-                        isPaused = gameTimer.isPaused
-                    )
+                val currentSeconds = gameTimer.currentElapsedSeconds()
+                if (timeLimitSeconds != null && currentSeconds >= timeLimitSeconds && !gameTimer.isPaused) {
+                    handleTimeExpired(timeLimitSeconds)
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            elapsedSeconds = currentSeconds,
+                            isPaused = gameTimer.isPaused
+                        )
+                    }
+                    startTicker()
                 }
-                startTicker()
             }
         } else {
             tickerJob?.cancel()
@@ -120,14 +149,19 @@ class GameViewModel(
 
     fun onCardClicked(uniqueCardId: Int) {
         val current = _uiState.value
-        if (current.isPaused || current.board.isCompleted) return
+        if (current.isPaused || current.board.isEnded) return
 
         when (val outcome = gameEngine.flipCard(current.board, uniqueCardId)) {
             FlipOutcome.Ignored -> Unit
 
             is FlipOutcome.FirstCardRevealed -> {
                 soundEffectsPlayer.playFlip()
-                _uiState.update { it.copy(board = outcome.state) }
+                _uiState.update {
+                    it.copy(
+                        board = outcome.state,
+                        hapticSignal = nextHaptic(strong = false)
+                    )
+                }
             }
 
             is FlipOutcome.MatchFound -> {
@@ -139,24 +173,54 @@ class GameViewModel(
                     _uiState.update {
                         it.copy(
                             board = outcome.state,
-                            elapsedSeconds = finalSeconds
+                            elapsedSeconds = finalSeconds,
+                            hapticSignal = nextHaptic(strong = true)
                         )
                     }
                     persistCompletedGame(outcome.state, finalSeconds)
                 } else {
                     soundEffectsPlayer.playMatch()
-                    _uiState.update { it.copy(board = outcome.state) }
+                    _uiState.update {
+                        it.copy(
+                            board = outcome.state,
+                            hapticSignal = nextHaptic(strong = true)
+                        )
+                    }
                 }
             }
 
             is FlipOutcome.Mismatch -> {
-                soundEffectsPlayer.playMismatch()
-                _uiState.update { it.copy(board = outcome.state) }
-                mismatchResetJob?.cancel()
-                mismatchResetJob = viewModelScope.launch {
-                    delay(MISMATCH_PREVIEW_DELAY_MS)
-                    _uiState.update { state ->
-                        state.copy(board = gameEngine.hideMismatchedCards(state.board))
+                if (outcome.isErrorLimitReached) {
+                    soundEffectsPlayer.playDefeat()
+                    mismatchResetJob?.cancel()
+                    tickerJob?.cancel()
+                    val finalSeconds = gameTimer.stop() / 1000L
+                    _uiState.update {
+                        it.copy(
+                            board = outcome.state,
+                            elapsedSeconds = finalSeconds,
+                            isPersistenceComplete = true,
+                            hapticSignal = nextHaptic(strong = true)
+                        )
+                    }
+                    viewModelScope.launch {
+                        settingsRepository?.resetCurrentWinStreak()
+                    }
+                } else {
+                    soundEffectsPlayer.playMismatch()
+                    _uiState.update {
+                        it.copy(
+                            board = outcome.state,
+                            hapticSignal = nextHaptic(strong = false)
+                        )
+                    }
+                    mismatchResetJob?.cancel()
+                    mismatchResetJob = viewModelScope.launch {
+                        delay(MISMATCH_PREVIEW_DELAY_MS)
+                        _uiState.update { state ->
+                            if (state.board.isEnded) state
+                            else state.copy(board = gameEngine.hideMismatchedCards(state.board))
+                        }
                     }
                 }
             }
@@ -165,7 +229,7 @@ class GameViewModel(
 
     fun pauseGame() {
         val current = _uiState.value
-        if (current.isPaused || current.board.isCompleted) return
+        if (current.isPaused || current.board.isEnded) return
         gameTimer.pause()
         tickerJob?.cancel()
         _uiState.update {
@@ -178,7 +242,7 @@ class GameViewModel(
 
     fun resumeGame() {
         val current = _uiState.value
-        if (!current.isPaused || current.board.isCompleted) return
+        if (!current.isPaused || current.board.isEnded) return
         gameTimer.resume()
         _uiState.update { it.copy(isPaused = false) }
         startTicker()
@@ -194,7 +258,7 @@ class GameViewModel(
 
     fun confirmRestart() {
         val current = _uiState.value
-        if (!current.board.isCompleted && current.board.moves > 0) {
+        if (!current.board.isEnded && current.board.moves > 0) {
             viewModelScope.launch {
                 settingsRepository?.resetCurrentWinStreak()
             }
@@ -205,13 +269,16 @@ class GameViewModel(
         val freshBoard = gameEngine.createNewGame(
             deck = deck,
             difficulty = difficulty,
-            customPairs = requestedPairs
+            customPairs = requestedPairs,
+            gameMode = gameMode
         )
         gameTimer.start(currentSessionId)
         _uiState.value = GameUiState(
             board = freshBoard,
             elapsedSeconds = 0L,
-            isPaused = false
+            timeLimitSeconds = timeLimitSeconds,
+            isPaused = false,
+            hapticEnabled = current.hapticEnabled
         )
         startTicker()
     }
@@ -226,7 +293,7 @@ class GameViewModel(
 
     fun confirmAbandon() {
         val current = _uiState.value
-        if (!current.board.isCompleted && current.board.moves > 0) {
+        if (!current.board.isEnded && current.board.moves > 0) {
             viewModelScope.launch {
                 settingsRepository?.resetCurrentWinStreak()
             }
@@ -247,6 +314,27 @@ class GameViewModel(
         soundEffectsPlayer.release()
     }
 
+    private fun handleTimeExpired(limitSeconds: Long) {
+        val current = _uiState.value
+        if (current.board.isEnded) return
+        mismatchResetJob?.cancel()
+        tickerJob?.cancel()
+        gameTimer.stop()
+        soundEffectsPlayer.playDefeat()
+        _uiState.update {
+            it.copy(
+                board = gameEngine.markTimeExpired(it.board),
+                elapsedSeconds = limitSeconds,
+                isPaused = false,
+                isPersistenceComplete = true,
+                hapticSignal = nextHaptic(strong = true)
+            )
+        }
+        viewModelScope.launch {
+            settingsRepository?.resetCurrentWinStreak()
+        }
+    }
+
     private fun persistCompletedGame(board: GameBoardState, elapsedSeconds: Long) {
         if (hasSavedResult) return
         val repository = gameRepository
@@ -265,7 +353,8 @@ class GameViewModel(
             totalPairs = board.totalPairs,
             matchedPairs = board.matchedPairs,
             accuracy = board.accuracy,
-            completedAt = completedAt
+            completedAt = completedAt,
+            gameMode = board.gameMode.id
         )
         viewModelScope.launch {
             repository.saveResult(result)
@@ -292,11 +381,15 @@ class GameViewModel(
     private fun startTicker() {
         tickerJob?.cancel()
         val current = _uiState.value
-        if (!isInForeground || current.isPaused || current.board.isCompleted) return
+        if (!isInForeground || current.isPaused || current.board.isEnded) return
 
         tickerJob = viewModelScope.launch {
             while (true) {
                 val seconds = gameTimer.currentElapsedSeconds()
+                if (timeLimitSeconds != null && seconds >= timeLimitSeconds) {
+                    handleTimeExpired(timeLimitSeconds)
+                    break
+                }
                 _uiState.update { state ->
                     if (state.elapsedSeconds != seconds) state.copy(elapsedSeconds = seconds) else state
                 }
@@ -304,6 +397,9 @@ class GameViewModel(
             }
         }
     }
+
+    private fun nextHaptic(strong: Boolean): HapticSignal =
+        HapticSignal(id = ++hapticCounter, strong = strong)
 
     private companion object {
         const val MISMATCH_PREVIEW_DELAY_MS = 750L
