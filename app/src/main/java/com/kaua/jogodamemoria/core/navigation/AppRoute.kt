@@ -3,6 +3,14 @@ package com.kaua.jogodamemoria.core.navigation
 sealed class AppRoute(val route: String) {
     data object Home : AppRoute("home")
     data object Difficulty : AppRoute("difficulty")
+    data object History : AppRoute("history")
+    data object Statistics : AppRoute("statistics")
+    data object Settings : AppRoute("settings")
+
+    data object GameDetails : AppRoute("game_details/{resultId}") {
+        const val ARG_RESULT_ID = "resultId"
+        fun createRoute(resultId: Long): String = "game_details/$resultId"
+    }
 
     data object DeckSelection : AppRoute("deck_selection/{difficultyId}") {
         const val ARG_DIFFICULTY_ID = "difficultyId"

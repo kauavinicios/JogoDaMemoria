@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.kaua.jogodamemoria.MemoryGameApplication
 import com.kaua.jogodamemoria.core.navigation.AppRoute
+import com.kaua.jogodamemoria.core.util.SoundEffectsPlayer
 import com.kaua.jogodamemoria.data.local.preferences.SharedPreferencesTimerSnapshotStore
 import com.kaua.jogodamemoria.data.repository.DeckRepository
 import com.kaua.jogodamemoria.data.repository.GameRepository
@@ -44,6 +45,8 @@ class GameViewModel(
     private val appContainer = (application as? MemoryGameApplication)?.appContainer
     private val deckRepository: DeckRepository = appContainer?.deckRepository ?: LocalDeckRepository()
     private val gameRepository: GameRepository? = appContainer?.gameRepository
+    private val settingsRepository = appContainer?.settingsRepository
+    private val soundEffectsPlayer = SoundEffectsPlayer()
     private val gameEngine = GameEngine()
     private val gameTimer = GameTimer(
         timeProvider = AndroidTimeProvider(application),
@@ -73,6 +76,13 @@ class GameViewModel(
     init {
         gameTimer.start(currentSessionId)
         startTicker()
+        settingsRepository?.let { repo ->
+            viewModelScope.launch {
+                repo.userPreferences.collect { prefs ->
+                    soundEffectsPlayer.isEnabled = prefs.soundEnabled
+                }
+            }
+        }
     }
 
     fun onForegroundChanged(inForeground: Boolean) {
@@ -102,11 +112,13 @@ class GameViewModel(
             FlipOutcome.Ignored -> Unit
 
             is FlipOutcome.FirstCardRevealed -> {
+                soundEffectsPlayer.playFlip()
                 _uiState.update { it.copy(board = outcome.state) }
             }
 
             is FlipOutcome.MatchFound -> {
                 if (outcome.isGameCompleted) {
+                    soundEffectsPlayer.playVictory()
                     mismatchResetJob?.cancel()
                     tickerJob?.cancel()
                     val finalSeconds = gameTimer.stop() / 1000L
@@ -118,11 +130,13 @@ class GameViewModel(
                     }
                     persistCompletedGame(outcome.state, finalSeconds)
                 } else {
+                    soundEffectsPlayer.playMatch()
                     _uiState.update { it.copy(board = outcome.state) }
                 }
             }
 
             is FlipOutcome.Mismatch -> {
+                soundEffectsPlayer.playMismatch()
                 _uiState.update { it.copy(board = outcome.state) }
                 mismatchResetJob?.cancel()
                 mismatchResetJob = viewModelScope.launch {
@@ -198,9 +212,9 @@ class GameViewModel(
     }
 
     override fun onCleared() {
-        super.onCleared()
         tickerJob?.cancel()
         mismatchResetJob?.cancel()
+        soundEffectsPlayer.release()
     }
 
     private fun persistCompletedGame(board: GameBoardState, elapsedSeconds: Long) {

@@ -11,8 +11,12 @@ import androidx.navigation.navArgument
 import com.kaua.jogodamemoria.feature.deck.DeckSelectionScreen
 import com.kaua.jogodamemoria.feature.game.DifficultyScreen
 import com.kaua.jogodamemoria.feature.game.GameScreen
+import com.kaua.jogodamemoria.feature.history.GameDetailsScreen
+import com.kaua.jogodamemoria.feature.history.HistoryScreen
 import com.kaua.jogodamemoria.feature.home.HomeScreen
 import com.kaua.jogodamemoria.feature.result.ResultScreen
+import com.kaua.jogodamemoria.feature.settings.SettingsScreen
+import com.kaua.jogodamemoria.feature.statistics.StatisticsScreen
 
 @Composable
 fun MemoryGameNavHost(
@@ -28,6 +32,15 @@ fun MemoryGameNavHost(
             HomeScreen(
                 onStartNewGame = {
                     navController.navigate(AppRoute.Difficulty.route)
+                },
+                onOpenHistory = {
+                    navController.navigate(AppRoute.History.route)
+                },
+                onOpenStatistics = {
+                    navController.navigate(AppRoute.Statistics.route)
+                },
+                onOpenSettings = {
+                    navController.navigate(AppRoute.Settings.route)
                 }
             )
         }
@@ -139,6 +152,53 @@ fun MemoryGameNavHost(
                 },
                 onBackToHome = {
                     navController.popBackStack(AppRoute.Home.route, inclusive = false)
+                }
+            )
+        }
+
+        composable(route = AppRoute.History.route) {
+            HistoryScreen(
+                onOpenDetails = { resultId ->
+                    navController.navigate(AppRoute.GameDetails.createRoute(resultId))
+                },
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(
+            route = AppRoute.GameDetails.route,
+            arguments = listOf(
+                navArgument(AppRoute.GameDetails.ARG_RESULT_ID) {
+                    type = NavType.LongType
+                }
+            )
+        ) { backStackEntry ->
+            val resultId = backStackEntry.arguments
+                ?.getLong(AppRoute.GameDetails.ARG_RESULT_ID)
+                ?: 0L
+
+            GameDetailsScreen(
+                resultId = resultId,
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(route = AppRoute.Statistics.route) {
+            StatisticsScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        composable(route = AppRoute.Settings.route) {
+            SettingsScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
                 }
             )
         }

@@ -32,6 +32,9 @@ import com.kaua.jogodamemoria.core.theme.JogoDaMemoriaTheme
 @Composable
 fun HomeScreen(
     onStartNewGame: () -> Unit,
+    onOpenHistory: () -> Unit,
+    onOpenStatistics: () -> Unit,
+    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
@@ -104,8 +107,7 @@ fun HomeScreen(
                 }
 
                 OutlinedButton(
-                    onClick = {},
-                    enabled = false,
+                    onClick = onOpenHistory,
                     shape = MaterialTheme.shapes.medium,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -116,12 +118,11 @@ fun HomeScreen(
                         contentDescription = null,
                         modifier = Modifier.padding(end = 8.dp)
                     )
-                    Text(text = "Histórico (v1.1)")
+                    Text(text = "Histórico")
                 }
 
                 OutlinedButton(
-                    onClick = {},
-                    enabled = false,
+                    onClick = onOpenStatistics,
                     shape = MaterialTheme.shapes.medium,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -132,12 +133,11 @@ fun HomeScreen(
                         contentDescription = null,
                         modifier = Modifier.padding(end = 8.dp)
                     )
-                    Text(text = "Estatísticas (v1.1)")
+                    Text(text = "Estatísticas")
                 }
 
                 OutlinedButton(
-                    onClick = {},
-                    enabled = false,
+                    onClick = onOpenSettings,
                     shape = MaterialTheme.shapes.medium,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -148,7 +148,7 @@ fun HomeScreen(
                         contentDescription = null,
                         modifier = Modifier.padding(end = 8.dp)
                     )
-                    Text(text = "Configurações (v1.1)")
+                    Text(text = "Configurações")
                 }
             }
         }
@@ -159,6 +159,11 @@ fun HomeScreen(
 @Composable
 private fun HomeScreenPreview() {
     JogoDaMemoriaTheme {
-        HomeScreen(onStartNewGame = {})
+        HomeScreen(
+            onStartNewGame = {},
+            onOpenHistory = {},
+            onOpenStatistics = {},
+            onOpenSettings = {}
+        )
     }
 }

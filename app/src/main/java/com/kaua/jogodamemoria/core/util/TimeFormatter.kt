@@ -1,5 +1,7 @@
 package com.kaua.jogodamemoria.core.util
 
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 object TimeFormatter {
@@ -13,5 +15,10 @@ object TimeFormatter {
         } else {
             String.format(Locale.getDefault(), "%02d:%02d", minutes, seconds)
         }
+    }
+
+    fun formatDateTime(timestampMs: Long): String {
+        val formatter = SimpleDateFormat("dd/MM/yyyy • HH:mm", Locale.getDefault())
+        return formatter.format(Date(timestampMs))
     }
 }

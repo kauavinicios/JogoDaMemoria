@@ -30,4 +30,4 @@
 | `card_food_apple` ... `card_food_cheese` (12 vetores) | Vector Drawable (`res/drawable`) | `food` | Vetorização própria baseada nas ilustrações aprovadas pelo autor | Uso próprio / Projeto | Etapa 2 |
 | `card_nature_flower` ... `card_nature_mountain` (12 vetores) | Vector Drawable (`res/drawable`) | `nature` | Vetorização própria baseada nas ilustrações aprovadas pelo autor | Uso próprio / Projeto | Etapa 2 |
 | `card_objects_soccer_ball` ... `card_objects_bulb` (12 vetores) | Vector Drawable (`res/drawable`) | `objects` | Vetorização própria baseada nas ilustrações aprovadas pelo autor | Uso próprio / Projeto | Etapa 2 |
-| *Efeitos Sonoros (virar, acerto, erro, vitória)* | Áudio local | `core/util` | Criação própria / CC0 | A registrar na Etapa 5 | Etapa 5 |
+| `SoundEffectsPlayer` (virar, acerto, erro, vitória) | Síntese PCM (`AudioTrack`) | `core/util` | Síntese matemática própria em tempo real (sem arquivos externos) | Uso próprio / Projeto | Etapa 5 |
